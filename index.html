@@ -1272,7 +1272,7 @@
     // ========================================================================
     function getActiveGasUrl() {
       const codeUrl = String(GAS_WEBAPP_URL || '').trim();
-      if (codeUrl && codeUrl !== 'TEMPEL_URL_WEB_APP_GAS_DISINI' && codeUrl.startsWith('http')) {
+      if (codeUrl && codeUrl !== 'https://script.google.com/macros/s/AKfycbxTtOZjO5nda1YsIFLjZnDPjqiXEOX9T0AxxyQViVHavaZYTNwH_Ug2h1MtecdTshAa/exec' && codeUrl.startsWith('http')) {
         return codeUrl;
       }
       const savedUrl = String(localStorage.getItem(CUSTOM_GAS_URL_KEY) || '').trim();
