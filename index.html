@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" id="meta-color-scheme" />
   <title>FOOD TRACKER — Catatan Budget Makan &amp; Split Overbudget</title>
 
   <!-- Fonts: Plus Jakarta Sans & Inter (Bold Neo-Brutalist Typography) -->
@@ -44,6 +45,7 @@
 
   <style>
     :root {
+      color-scheme: light;
       --nb-bg: #FFF8E7;
       --nb-surface: #FFFFFF;
       --nb-border: #18181B;
@@ -53,6 +55,7 @@
     }
 
     html.dark {
+      color-scheme: dark;
       --nb-bg: #141418;
       --nb-surface: #1F1F26;
       --nb-border: #F4F4F5;
@@ -61,12 +64,29 @@
       --nb-muted: #A1A1AA;
     }
 
+    html, body {
+      overflow-x: clip;
+    }
+
     body {
       background-color: var(--nb-bg);
       color: var(--nb-text);
       font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
+    }
+
+    /* Pastikan tombol, select, dan input di HP mewarisi warna teks tema (tidak jadi putih di mode terang) */
+    :where(button, input, select, textarea, a) {
+      color: inherit;
+    }
+
+    select option {
+      background-color: #FFFFFF;
+      color: #18181B;
+    }
+    html.dark select option {
+      background-color: #1F1F26;
+      color: #FAFAFA;
     }
 
     .tabular-nums {
@@ -167,7 +187,12 @@
 
     /* Section Scroll Anchor Offset */
     section[id] {
-      scroll-margin-top: 96px;
+      scroll-margin-top: 128px;
+    }
+    @media (min-width: 768px) {
+      section[id] {
+        scroll-margin-top: 96px;
+      }
     }
 
     /* Skeleton Shimmer */
@@ -226,19 +251,19 @@
   <!-- ========================================================================
        FLOATING NEO-BRUTALIST NAVBAR (MATCHING FINANCIAL TRACKER TOP BAR)
   ======================================================================== -->
-  <header class="sticky top-0 z-40 pt-3 px-3 sm:px-6">
-    <div class="max-w-6xl mx-auto nb-card rounded-2xl px-3.5 sm:px-5 h-16 flex items-center justify-between gap-2">
+  <header class="sticky top-0 z-40 pt-2.5 sm:pt-3 px-3 sm:px-6">
+    <div class="max-w-6xl mx-auto nb-card rounded-2xl px-3 sm:px-5 py-2.5 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-2">
       <!-- Brand Identity -->
-      <a href="#sec-dashboard" class="flex items-center gap-2.5 shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-[#A7F3B5] border-2 border-[#18181B] flex items-center justify-center shrink-0">
-          <i data-lucide="utensils-crossed" class="w-5 h-5 text-[#18181B] stroke-[2.5]"></i>
+      <a href="#sec-dashboard" class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0 text-[#18181B] dark:text-zinc-100">
+        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#A7F3B5] border-2 border-[#18181B] flex items-center justify-center shrink-0">
+          <i data-lucide="utensils-crossed" class="w-4 h-4 sm:w-5 sm:h-5 text-[#18181B] stroke-[2.5]"></i>
         </div>
-        <div class="leading-tight">
-          <div class="flex items-center gap-2">
-            <span class="font-display font-extrabold text-xs sm:text-sm tracking-[0.16em] uppercase">
+        <div class="leading-tight min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <span class="font-display font-extrabold text-[11px] sm:text-sm tracking-[0.1em] sm:tracking-[0.16em] uppercase whitespace-nowrap">
               FOOD TRACKER
             </span>
-            <button type="button" id="connection-badge" title="Status Koneksi Google Sheets" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border-2 border-[#18181B] bg-[#A7F3B5] text-[#18181B] cursor-pointer">GSHEET LIVE</button>
+            <button type="button" id="connection-badge" title="Status Koneksi Google Sheets" class="text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md border-2 border-[#18181B] bg-[#A7F3B5] text-[#18181B] cursor-pointer whitespace-nowrap shrink-0">LIVE</button>
           </div>
           <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 hidden sm:block">
             Catatan budget makan &bull; 80rb/hari
@@ -247,7 +272,7 @@
       </a>
 
       <!-- Desktop Nav Links -->
-      <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1 text-xs font-extrabold">
+      <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1 text-xs font-extrabold text-[#18181B] dark:text-zinc-100">
         <a href="#sec-dashboard" class="px-3 py-1.5 rounded-lg hover:bg-[#FFE156] hover:text-[#18181B] transition">Dashboard</a>
         <a href="#sec-debt" class="px-3 py-1.5 rounded-lg hover:bg-[#A8D5FF] hover:text-[#18181B] transition">Hutang Split</a>
         <a href="#sec-calendar" class="px-3 py-1.5 rounded-lg hover:bg-[#A7F3B5] hover:text-[#18181B] transition">Kalender</a>
@@ -255,29 +280,17 @@
         <a href="#sec-history" class="px-3 py-1.5 rounded-lg hover:bg-[#FFD2A6] hover:text-[#18181B] transition">Riwayat</a>
       </nav>
 
-      <!-- Right Controls: Period Picker + Sync + GSheet + Theme + Yellow CTA -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Period Switcher -->
-        <div class="flex items-center rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 p-0.5">
-          <button id="btn-prev-month" title="Bulan Sebelumnya" class="p-1.5 rounded-lg hover:bg-[#FFE156] hover:text-[#18181B] transition">
-            <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
-          </button>
-          <select id="select-month" aria-label="Pilih Bulan" class="bg-transparent text-xs font-extrabold px-1 py-1 focus:outline-none cursor-pointer"></select>
-          <select id="select-year" aria-label="Pilih Tahun" class="bg-transparent text-xs font-extrabold pr-1 py-1 focus:outline-none cursor-pointer"></select>
-          <button id="btn-next-month" title="Bulan Berikutnya" class="p-1.5 rounded-lg hover:bg-[#FFE156] hover:text-[#18181B] transition">
-            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-
-        <button id="btn-refresh" title="Sinkronkan Google Sheets" class="nb-btn p-2 rounded-xl bg-white dark:bg-zinc-800">
+      <!-- Utility Action Buttons (Row 1 kanan di HP, paling kanan di Desktop) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 md:order-4">
+        <button id="btn-refresh" title="Sinkronkan Google Sheets" class="nb-btn p-1.5 sm:p-2 rounded-xl bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="icon-refresh"></i>
         </button>
 
-        <button id="btn-open-gsheet-modal" title="Koneksi Google Sheets" class="nb-btn p-2 rounded-xl bg-[#A7F3B5] text-[#18181B]">
+        <button id="btn-open-gsheet-modal" title="Koneksi Google Sheets" class="nb-btn p-1.5 sm:p-2 rounded-xl bg-[#A7F3B5] text-[#18181B]">
           <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
         </button>
 
-        <button id="btn-theme-toggle" title="Ganti Tema Cream / Dark" class="nb-btn p-2 rounded-xl bg-white dark:bg-zinc-800">
+        <button id="btn-theme-toggle" title="Ganti Tema Cream / Dark" class="nb-btn p-1.5 sm:p-2 rounded-xl bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100">
           <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block text-[#FFE156]"></i>
           <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden text-[#18181B]"></i>
         </button>
@@ -285,6 +298,20 @@
         <button id="btn-open-add-desktop" class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl nb-btn-yellow text-xs font-extrabold">
           Catat Makan
           <i data-lucide="arrow-right" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+        </button>
+      </div>
+
+      <!-- Period Switcher (Rapi 1 baris penuh di bawah pada HP, sejajar di Desktop) -->
+      <div class="w-full md:w-auto order-3 md:order-3 flex items-center justify-between md:justify-center rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 border-2 border-[#18181B] dark:border-zinc-200 p-0.5">
+        <button id="btn-prev-month" title="Bulan Sebelumnya" class="p-1.5 rounded-lg text-[#18181B] dark:text-zinc-100 hover:bg-[#FFE156] hover:text-[#18181B] transition">
+          <i data-lucide="chevron-left" class="w-4 h-4 md:w-3.5 md:h-3.5"></i>
+        </button>
+        <div class="flex items-center justify-center gap-1">
+          <select id="select-month" aria-label="Pilih Bulan" class="bg-transparent text-xs font-extrabold text-[#18181B] dark:text-zinc-100 px-1.5 py-1 focus:outline-none cursor-pointer"></select>
+          <select id="select-year" aria-label="Pilih Tahun" class="bg-transparent text-xs font-extrabold text-[#18181B] dark:text-zinc-100 pr-1.5 py-1 focus:outline-none cursor-pointer"></select>
+        </div>
+        <button id="btn-next-month" title="Bulan Berikutnya" class="p-1.5 rounded-lg text-[#18181B] dark:text-zinc-100 hover:bg-[#FFE156] hover:text-[#18181B] transition">
+          <i data-lucide="chevron-right" class="w-4 h-4 md:w-3.5 md:h-3.5"></i>
         </button>
       </div>
     </div>
@@ -319,13 +346,13 @@
           </div>
 
           <div class="space-y-2">
-            <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.15]">
+            <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight leading-[1.18] text-[#18181B] dark:text-zinc-50">
               Pantau budget
               <span class="nb-inline-yellow">makan</span>,
               <span class="nb-inline-pink">overbudget</span>,
               &amp; split hutang.
             </h1>
-            <p class="text-xs sm:text-sm font-medium text-zinc-600 dark:text-zinc-300 leading-relaxed">
+            <p class="text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 leading-relaxed">
               Periode aktif <strong id="hero-month-label" class="underline decoration-2 decoration-[#18181B] dark:decoration-[#FFE156]">Desember 2026</strong>. Setiap kelebihan di atas Rp 80.000/hari otomatis dibagi <strong>85% Amri Ganteng</strong> &amp; <strong>15% Yana Endut</strong> dan tersimpan rapi ke Google Sheets.
             </p>
           </div>
@@ -340,11 +367,11 @@
               <i data-lucide="wallet" class="w-4 h-4 stroke-[2.4]"></i>
               Atur Saldo
             </button>
-            <button id="btn-hero-pay" class="nb-btn bg-white dark:bg-zinc-800 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">
+            <button id="btn-hero-pay" class="nb-btn bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">
               Bayar Hutang
               <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
             </button>
-            <button id="btn-today-month" class="nb-btn bg-[#FFF8E7] dark:bg-zinc-800 px-3 py-2.5 rounded-xl text-xs font-extrabold">
+            <button id="btn-today-month" class="nb-btn bg-[#FFF8E7] dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 px-3 py-2.5 rounded-xl text-xs font-extrabold">
               Bulan Ini
             </button>
           </div>
@@ -411,11 +438,14 @@
                 </div>
 
                 <!-- Tilted Yellow Pill: SISA SALDO BULAN INI (Reset tiap bulan, klik untuk atur) -->
-                <button type="button" id="btn-open-saldo-card" title="Klik untuk isi / edit saldo bulan ini" class="nb-tilt-yellow rounded-2xl px-4 py-3 text-right min-w-[195px] cursor-pointer hover:brightness-95 transition">
+                <button type="button" id="btn-open-saldo-card" title="Klik untuk isi / edit saldo bulan ini" class="nb-tilt-yellow rounded-2xl px-4 py-3 text-right w-full sm:w-auto sm:min-w-[195px] cursor-pointer hover:brightness-95 transition">
                   <div class="flex items-center justify-end gap-1.5">
-                    <p class="text-[10px] font-extrabold tracking-widest uppercase">SISA SALDO</p>
-                    <i data-lucide="pencil" class="w-3 h-3"></i>
-                  </div>
+          <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center text-[11px] font-extrabold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+            <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
+          </div>
+
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+        </div>
                   <p id="kpi-sisa-saldo" class="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-0.5">Rp 0</p>
                   <p id="kpi-saldo-sub" class="text-[10px] font-bold opacity-80 mt-0.5">Reset tiap bulan &bull; Klik atur</p>
                 </button>
@@ -791,15 +821,15 @@
       ==================================================================== -->
       <section id="sec-history" aria-label="Riwayat Transaksi" class="nb-card rounded-3xl p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-[#18181B] dark:border-zinc-700">
-          <div class="inline-flex flex-wrap rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 p-1 gap-1">
-            <button id="tab-btn-transaksi" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B]">
+          <div class="w-full sm:w-auto grid grid-cols-3 sm:inline-flex rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 p-1 gap-1">
+            <button id="tab-btn-transaksi" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B] truncate">
               Transaksi (<span id="count-transaksi">0</span>)
             </button>
-            <button id="tab-btn-manual-debt" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition border-2 border-transparent">
-              Hutang Manual (<span id="count-manual-debt">0</span>)
+            <button id="tab-btn-manual-debt" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold text-[#18181B] dark:text-zinc-200 transition border-2 border-transparent truncate">
+              Manual (<span id="count-manual-debt">0</span>)
             </button>
-            <button id="tab-btn-pelunasan" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition border-2 border-transparent">
-              Pelunasan (<span id="count-pelunasan">0</span>)
+            <button id="tab-btn-pelunasan" class="px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold text-[#18181B] dark:text-zinc-200 transition border-2 border-transparent truncate">
+              Lunas (<span id="count-pelunasan">0</span>)
             </button>
           </div>
 
@@ -808,7 +838,7 @@
               <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
               Salin WA
             </button>
-            <button id="btn-export-csv" class="nb-btn bg-white dark:bg-zinc-800 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold">
+            <button id="btn-export-csv" class="nb-btn bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
               Export CSV
             </button>
@@ -961,7 +991,7 @@
   <!-- ========================================================================
        MOBILE NEO-BRUTALIST BOTTOM NAVIGATION BAR
   ======================================================================== -->
-  <nav aria-label="Navigasi Mobile" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-[#1F1F26] border-t-2 border-[#18181B] dark:border-zinc-200 pb-[env(safe-area-inset-bottom)]">
+  <nav aria-label="Navigasi Mobile" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white dark:bg-[#1F1F26] text-[#18181B] dark:text-zinc-100 border-t-2 border-[#18181B] dark:border-zinc-200 pb-[env(safe-area-inset-bottom)]">
     <div class="max-w-md mx-auto px-2 h-16 flex items-center justify-around">
       <a href="#sec-dashboard" class="flex flex-col items-center gap-0.5 px-2.5 py-1 font-extrabold text-[10px]">
         <i data-lucide="home" class="w-5 h-5"></i>
@@ -1907,18 +1937,19 @@
     function updateConnectionBadge(status = 'live') {
       const badge = document.getElementById('connection-badge');
       const syncPill = document.getElementById('gsheet-sync-pill');
+      const baseCls = 'text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md border-2 border-[#18181B] text-[#18181B] cursor-pointer whitespace-nowrap shrink-0';
 
       if (status === 'syncing') {
-        badge.textContent = 'SYNCING...';
-        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md border-2 border-[#18181B] bg-[#FFE156] text-[#18181B] cursor-pointer';
+        badge.innerHTML = '<span class="sm:hidden">SYNC</span><span class="hidden sm:inline">SYNCING...</span>';
+        badge.className = `${baseCls} bg-[#FFE156]`;
         if (syncPill) syncPill.textContent = 'Menyinkronkan Google Sheets...';
       } else if (status === 'error') {
-        badge.textContent = 'RECONNECT';
-        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md border-2 border-[#18181B] bg-[#FFB3C6] text-[#18181B] cursor-pointer';
+        badge.innerHTML = '<span class="sm:hidden">ERR</span><span class="hidden sm:inline">RECONNECT</span>';
+        badge.className = `${baseCls} bg-[#FFB3C6]`;
         if (syncPill) syncPill.textContent = 'Gagal koneksi — Klik Refresh';
       } else {
-        badge.textContent = 'GSHEET LIVE';
-        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md border-2 border-[#18181B] bg-[#A7F3B5] text-[#18181B] cursor-pointer';
+        badge.innerHTML = '<span class="sm:hidden">LIVE</span><span class="hidden sm:inline">GSHEET LIVE</span>';
+        badge.className = `${baseCls} bg-[#A7F3B5]`;
         if (syncPill) syncPill.textContent = 'Auto-Save Google Sheets Aktif';
       }
     }
@@ -3187,11 +3218,17 @@
     // ========================================================================
     function applyTheme(theme) {
       const html = document.documentElement;
-      if (theme === 'dark') {
+      const isDark = theme === 'dark';
+      if (isDark) {
         html.classList.add('dark');
       } else {
         html.classList.remove('dark');
       }
+      // Beri tahu browser HP agar tidak memaksa auto-invert warna saat Mode Terang
+      html.style.colorScheme = isDark ? 'dark' : 'light';
+      const metaScheme = document.getElementById('meta-color-scheme');
+      if (metaScheme) metaScheme.setAttribute('content', isDark ? 'dark' : 'light');
+
       localStorage.setItem(THEME_STORAGE_KEY, theme);
       if (lastAnalytics) renderCharts(lastAnalytics);
     }
@@ -3237,13 +3274,13 @@
       const yearSel = document.getElementById('select-year');
 
       monthSel.innerHTML = MONTH_NAMES.map((name, idx) =>
-        `<option value="${idx + 1}" class="text-zinc-900">${name.slice(0, 3)}</option>`
+        `<option value="${idx + 1}" class="bg-white text-[#18181B] dark:bg-zinc-900 dark:text-zinc-100">${name.slice(0, 3)}</option>`
       ).join('');
 
       const currentYear = nowDate.getFullYear();
       const years = [];
       for (let y = currentYear - 2; y <= currentYear + 2; y++) years.push(y);
-      yearSel.innerHTML = years.map(y => `<option value="${y}" class="text-zinc-900">${y}</option>`).join('');
+      yearSel.innerHTML = years.map(y => `<option value="${y}" class="bg-white text-[#18181B] dark:bg-zinc-900 dark:text-zinc-100">${y}</option>`).join('');
 
       syncMonthYearSelectors();
     }
@@ -3258,7 +3295,7 @@
         const isActive = btn.getAttribute('data-scope') === state.debtScope;
         btn.className = isActive
           ? 'btn-debt-scope px-3.5 py-1 rounded-lg transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B]'
-          : 'btn-debt-scope px-3.5 py-1 rounded-lg transition border-2 border-transparent opacity-70 hover:opacity-100';
+          : 'btn-debt-scope px-3.5 py-1 rounded-lg transition border-2 border-transparent text-[#18181B] dark:text-zinc-200 opacity-75 hover:opacity-100';
       });
     }
 
@@ -3270,8 +3307,8 @@
         'pelunasan': { btn: document.getElementById('tab-btn-pelunasan'), panel: document.getElementById('tab-panel-pelunasan') }
       };
 
-      const activeCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B]';
-      const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition border-2 border-transparent opacity-70 hover:opacity-100';
+      const activeCls = 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B] truncate';
+      const inactiveCls = 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold text-[#18181B] dark:text-zinc-200 transition border-2 border-transparent opacity-75 hover:opacity-100 truncate';
 
       for (const [key, entry] of Object.entries(tabs)) {
         const isActive = key === tabName;
