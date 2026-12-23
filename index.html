@@ -285,6 +285,7 @@
         <a href="#sec-calendar" class="px-3 py-1.5 rounded-lg hover:bg-[#A7F3B5] hover:text-[#18181B] transition whitespace-nowrap">Kalender</a>
         <a href="#sec-analytics" class="px-3 py-1.5 rounded-lg hover:bg-[#FFB3C6] hover:text-[#18181B] transition whitespace-nowrap">Grafik</a>
         <a href="#sec-history" class="px-3 py-1.5 rounded-lg hover:bg-[#FFD2A6] hover:text-[#18181B] transition whitespace-nowrap">Riwayat</a>
+        <button type="button" id="btn-nav-kuliner" class="px-3 py-1.5 rounded-lg bg-[#FFE156]/60 dark:bg-zinc-800 hover:bg-[#FFE156] hover:text-[#18181B] transition whitespace-nowrap cursor-pointer">Makan di Mana?</button>
       </nav>
 
       <!-- Utility Action Buttons (Row 1 kanan di HP, paling kanan di Desktop) -->
@@ -377,6 +378,10 @@
             <button id="btn-hero-pay" class="nb-btn bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">
               Bayar Hutang
               <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
+            </button>
+            <button type="button" id="btn-hero-kuliner" class="nb-btn bg-[#FFD2A6] text-[#18181B] inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">
+              <i data-lucide="dices" class="w-4 h-4 stroke-[2.4]"></i>
+              Makan di Mana?
             </button>
             <button id="btn-today-month" class="nb-btn bg-[#FFF8E7] dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 px-3 py-2.5 rounded-xl text-xs font-extrabold">
               Bulan Ini
@@ -1014,10 +1019,10 @@
         <i data-lucide="plus" class="w-7 h-7 stroke-[2.8]"></i>
       </button>
 
-      <a href="#sec-analytics" class="flex flex-col items-center gap-0.5 px-2.5 py-1 font-extrabold text-[10px]">
-        <i data-lucide="pie-chart" class="w-5 h-5"></i>
-        <span>Grafik</span>
-      </a>
+      <button type="button" id="btn-mobile-kuliner" class="flex flex-col items-center gap-0.5 px-2.5 py-1 font-extrabold text-[10px]">
+        <i data-lucide="dices" class="w-5 h-5"></i>
+        <span>Makan?</span>
+      </button>
       <a href="#sec-history" class="flex flex-col items-center gap-0.5 px-2.5 py-1 font-extrabold text-[10px]">
         <i data-lucide="receipt" class="w-5 h-5"></i>
         <span>Riwayat</span>
@@ -1026,9 +1031,228 @@
   </nav>
 
   <!-- ========================================================================
+       POP-UP MODAL UTAMA: "MAKAN DI MANA?" — KULINER & COFFEE SHOP RADAR
+       (Spin the Wheel + Katalog Pribadi & Wishlist, rapi di Web & HP)
+  ======================================================================== -->
+  <div id="modal-kuliner-radar" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="modal-panel w-full sm:max-w-5xl rounded-t-3xl sm:rounded-3xl nb-card overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Pop-up Header -->
+      <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FFD2A6] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-[#FFE156] border-2 border-[#18181B] flex items-center justify-center shrink-0">
+              <i data-lucide="dices" class="w-4 h-4 stroke-[2.5]"></i>
+            </span>
+            <div class="min-w-0">
+              <h3 class="font-display text-base sm:text-lg font-extrabold leading-tight truncate">Makan di Mana? — Kuliner Radar</h3>
+              <p class="text-[11px] font-bold opacity-80 truncate">Spin the Wheel &amp; Katalog Wishlist berdua biar nggak debat lama</p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" id="btn-seed-kuliner" title="Isi Contoh Cepat" class="nb-btn bg-white text-[#18181B] inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] font-extrabold">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Isi Contoh</span>
+          </button>
+          <button type="button" id="btn-open-add-kuliner" class="nb-btn-yellow inline-flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-extrabold">
+            <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.8]"></i>
+            <span>Tambah</span>
+          </button>
+          <button type="button" id="btn-close-modal-kuliner-radar" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Tab Switcher (Di HP pilih Spin / Katalog biar tidak panjang, di Desktop tampil 2 kolom sejajar) -->
+      <div class="lg:hidden px-4 pt-3 pb-2 bg-[#FFF8E7] dark:bg-zinc-900 border-b-2 border-[#18181B] dark:border-zinc-700 shrink-0">
+        <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-white dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 p-1 text-xs font-extrabold">
+          <button type="button" data-krtab="wheel" class="btn-kr-tab py-2 rounded-lg bg-[#FFE156] text-[#18181B] border-2 border-[#18181B] flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="dices" class="w-3.5 h-3.5"></i>
+            Spin the Wheel
+          </button>
+          <button type="button" data-krtab="catalog" class="btn-kr-tab py-2 rounded-lg border-2 border-transparent flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+            Katalog (<span id="kuliner-tab-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Pop-up Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 bg-[#FFF8E7] dark:bg-[#141418]">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- LEFT: SPIN THE WHEEL / RANDOM PICKER -->
+          <div id="kr-panel-wheel" class="lg:col-span-5 nb-card-sm rounded-3xl overflow-hidden">
+            <div class="px-4 py-3 bg-[#FFE156] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="shuffle" class="w-4 h-4 stroke-[2.5]"></i>
+                <h4 class="font-display text-sm font-extrabold">Spin the Wheel</h4>
+              </div>
+              <span id="wheel-pool-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-lg bg-white border-2 border-[#18181B] tabular-nums">
+                0 Pilihan
+              </span>
+            </div>
+
+            <div class="p-4 space-y-3.5">
+              <!-- Wheel Filters -->
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="wheel-filter-status" class="block text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">Status</label>
+                  <select id="wheel-filter-status" class="nb-input w-full px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
+                    <option value="ALL">Semua Status</option>
+                    <option value="Sudah Dicoba">Sudah Dicoba</option>
+                    <option value="Wishlist">Wishlist</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="wheel-filter-category" class="block text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">Mood / Kategori</label>
+                  <select id="wheel-filter-category" class="nb-input w-full px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
+                    <option value="ALL">Semua Mood</option>
+                    <option value="Soto &amp; Kuah">Soto &amp; Kuah</option>
+                    <option value="Bebek &amp; Ayam">Bebek &amp; Ayam</option>
+                    <option value="Steak &amp; Grill">Steak &amp; Grill</option>
+                    <option value="Mie Pedas &amp; Bakso">Mie Pedas &amp; Bakso</option>
+                    <option value="Coffee Shop">Coffee Shop</option>
+                    <option value="Nasi &amp; Warteg">Nasi &amp; Warteg</option>
+                    <option value="Seafood">Seafood</option>
+                    <option value="Jajanan &amp; Dessert">Jajanan &amp; Dessert</option>
+                    <option value="Lainnya">Lainnya</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="wheel-filter-budget" class="block text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">Budget</label>
+                  <select id="wheel-filter-budget" class="nb-input w-full px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
+                    <option value="ALL">Semua Budget</option>
+                    <option value="AMAN_80K">Aman Limit (&le; 80rb)</option>
+                    <option value="Hemat (<30rb)">Hemat (&lt;30rb)</option>
+                    <option value="Standar (30-60rb)">Standar (30-60rb)</option>
+                    <option value="Agak Sultan (60-80rb)">Agak Sultan (60-80rb)</option>
+                    <option value="Sultan (>80rb)">Sultan (&gt;80rb)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="wheel-filter-area" class="block text-[10px] font-extrabold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1">Area / Lokasi</label>
+                  <select id="wheel-filter-area" class="nb-input w-full px-2.5 py-1.5 rounded-xl text-xs font-extrabold">
+                    <option value="ALL">Semua Area</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Canvas Wheel Container -->
+              <div class="relative flex flex-col items-center justify-center pt-2 pb-1">
+                <div class="z-20 -mb-3 flex flex-col items-center pointer-events-none">
+                  <div class="w-0 h-0 border-l-[13px] border-l-transparent border-r-[13px] border-r-transparent border-t-[22px] border-t-[#18181B] drop-shadow-[0_2px_0_#FFE156]"></div>
+                </div>
+                <div class="relative w-[248px] h-[248px] sm:w-[272px] sm:h-[272px] flex items-center justify-center">
+                  <canvas id="kuliner-wheel-canvas" class="w-full h-full rounded-full border-[3px] border-[#18181B] shadow-[5px_5px_0px_#18181B] bg-[#FFF8E7]"></canvas>
+                  <button type="button" id="btn-spin-hub" title="Putar Roda!" class="absolute w-14 h-14 rounded-full bg-[#FFE156] text-[#18181B] border-[3px] border-[#18181B] shadow-[3px_3px_0px_#18181B] font-display font-extrabold text-[11px] uppercase tracking-wider flex items-center justify-center hover:scale-105 active:scale-95 transition">
+                    SPIN
+                  </button>
+                </div>
+              </div>
+
+              <!-- Spin CTA Buttons -->
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-spin-wheel" class="flex-1 nb-btn-yellow py-2.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2">
+                  <i data-lucide="shuffle" class="w-4 h-4 stroke-[2.5]"></i>
+                  <span id="btn-spin-text">Putar Roda Pilihan!</span>
+                </button>
+                <button type="button" id="btn-reset-wheel-filter" title="Reset Filter Roda" class="nb-btn bg-white dark:bg-zinc-800 px-3 py-2.5 rounded-xl text-xs font-extrabold">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <!-- Winner Spotlight Card -->
+              <div id="wheel-winner-card" class="hidden rounded-2xl bg-[#18181B] text-white border-2 border-[#18181B] dark:border-zinc-200 p-3.5 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <span class="inline-block text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded bg-[#FFE156] text-[#18181B]">
+                      🎉 TAKDIR PILIHAN HARI INI
+                    </span>
+                    <h4 id="winner-name" class="font-display text-base sm:text-lg font-extrabold mt-1 leading-snug">-</h4>
+                    <p id="winner-meta" class="text-[11px] font-semibold text-zinc-300 mt-0.5">-</p>
+                  </div>
+                  <span id="winner-rating" class="shrink-0 text-xs font-extrabold px-2 py-1 rounded-xl bg-[#A7F3B5] text-[#18181B]">★ 5</span>
+                </div>
+                <p id="winner-note" class="text-xs text-zinc-200 bg-zinc-900 rounded-xl p-2.5 border border-zinc-700 leading-relaxed"></p>
+                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                  <button type="button" id="btn-winner-eat-here" class="flex-1 nb-btn-yellow py-2 px-3 rounded-xl text-xs font-extrabold inline-flex items-center justify-center gap-1.5">
+                    <i data-lucide="utensils" class="w-3.5 h-3.5"></i>
+                    Gas! Catat Makan
+                  </button>
+                  <a id="btn-winner-maps" href="#" target="_blank" rel="noopener noreferrer" class="nb-btn bg-[#A8D5FF] text-[#18181B] py-2 px-3 rounded-xl text-xs font-extrabold inline-flex items-center gap-1">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                    Maps
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: KATALOG PRIBADI & WISHLIST -->
+          <div id="kr-panel-catalog" class="hidden lg:block lg:col-span-7 nb-card-sm rounded-3xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#18181B] dark:border-zinc-700">
+              <div class="inline-flex rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 p-1 gap-1 text-xs font-extrabold">
+                <button type="button" data-kstatus="ALL" class="btn-kuliner-status px-2.5 py-1 rounded-lg transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B]">
+                  Semua (<span id="kuliner-count-all">0</span>)
+                </button>
+                <button type="button" data-kstatus="Sudah Dicoba" class="btn-kuliner-status px-2.5 py-1 rounded-lg transition border-2 border-transparent">
+                  Dicoba (<span id="kuliner-count-tried">0</span>)
+                </button>
+                <button type="button" data-kstatus="Wishlist" class="btn-kuliner-status px-2.5 py-1 rounded-lg transition border-2 border-transparent">
+                  Wishlist (<span id="kuliner-count-wish">0</span>)
+                </button>
+              </div>
+              <span class="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">
+                Katalog &amp; Wishlist tersimpan di GSheet
+              </span>
+            </div>
+
+            <!-- Catalog Search & Filters -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-5 relative">
+                <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="kuliner-search" type="text" placeholder="Cari tempat, menu, area..." class="nb-input w-full pl-9 pr-3 py-2 rounded-xl text-xs font-semibold" />
+              </div>
+              <div class="grid grid-cols-3 sm:col-span-7 gap-2">
+                <select id="kuliner-filter-category" class="nb-input w-full px-2 py-2 rounded-xl text-xs font-bold">
+                  <option value="ALL">Semua Mood</option>
+                  <option value="Soto &amp; Kuah">Soto &amp; Kuah</option>
+                  <option value="Bebek &amp; Ayam">Bebek &amp; Ayam</option>
+                  <option value="Steak &amp; Grill">Steak &amp; Grill</option>
+                  <option value="Mie Pedas &amp; Bakso">Mie Pedas &amp; Bakso</option>
+                  <option value="Coffee Shop">Coffee Shop</option>
+                  <option value="Nasi &amp; Warteg">Nasi &amp; Warteg</option>
+                  <option value="Seafood">Seafood</option>
+                  <option value="Jajanan &amp; Dessert">Jajanan &amp; Dessert</option>
+                  <option value="Lainnya">Lainnya</option>
+                </select>
+                <select id="kuliner-filter-budget" class="nb-input w-full px-2 py-2 rounded-xl text-xs font-bold">
+                  <option value="ALL">Semua Budget</option>
+                  <option value="Hemat (<30rb)">&lt;30rb</option>
+                  <option value="Standar (30-60rb)">30-60rb</option>
+                  <option value="Agak Sultan (60-80rb)">60-80rb</option>
+                  <option value="Sultan (>80rb)">&gt;80rb</option>
+                </select>
+                <select id="kuliner-filter-area" class="nb-input w-full px-2 py-2 rounded-xl text-xs font-bold">
+                  <option value="ALL">Semua Area</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Catalog Cards Grid -->
+            <div id="kuliner-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[460px] overflow-y-auto pr-0.5"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        MODAL 1: TAMBAH / EDIT TRANSAKSI MAKAN (+ LIVE SPLIT SIMULATOR)
   ======================================================================== -->
-  <div id="modal-transaksi" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
+  <div id="modal-transaksi" class="modal-backdrop fixed inset-0 z-[55] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="modal-panel w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl nb-card overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 bg-[#FFE156] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between">
         <div>
@@ -1036,7 +1260,7 @@
             <h3 id="modal-trx-title" class="font-display text-base font-extrabold">Catat Pengeluaran Makan</h3>
             <span id="modal-trx-edit-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#18181B] text-[#FFE156]">MODE EDIT</span>
           </div>
-          <p class="text-xs font-bold opacity-80">Otomatis tersimpan ke Google Sheets &amp; split 85%/15%</p>
+          <p class="text-xs font-bold opacity-80">Otomatis terakumulasi per tanggal &bull; Limit Rp 80.000/hari</p>
         </div>
         <button id="btn-close-modal-trx" class="w-8 h-8 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1172,9 +1396,117 @@
   </div>
 
   <!-- ========================================================================
-       MODAL 2: TAMBAH / EDIT PELUNASAN HUTANG OVERBUDGET
+       MODAL 2D: TAMBAH / EDIT TEMPAT KULINER & COFFEE SHOP
   ======================================================================== -->
-  <div id="modal-payment" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
+  <div id="modal-kuliner" class="modal-backdrop fixed inset-0 z-[55] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="modal-panel w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl nb-card overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-[#FFD2A6] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 id="modal-kuliner-title" class="font-display text-base font-extrabold">Tambah Tempat Kuliner</h3>
+            <span id="modal-kuliner-edit-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#18181B] text-[#FFD2A6]">MODE EDIT</span>
+          </div>
+          <p class="text-xs font-bold opacity-80">Masuk Katalog Pribadi / Wishlist &amp; ikut Spin the Wheel</p>
+        </div>
+        <button id="btn-close-modal-kuliner" class="w-8 h-8 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-kuliner" class="p-5 space-y-3.5 overflow-y-auto">
+        <input type="hidden" id="kuliner-id" />
+
+        <div>
+          <label for="kuliner-nama" class="block text-xs font-extrabold mb-1.5">Nama Tempat Makan / Coffee Shop</label>
+          <input id="kuliner-nama" type="text" required placeholder="Contoh: Bebek Sinjay / Kopi Nako / Soto Sedap" class="nb-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="kuliner-status" class="block text-xs font-extrabold mb-1.5">Status</label>
+            <select id="kuliner-status" required class="nb-input w-full px-3 py-2.5 rounded-xl text-sm font-bold">
+              <option value="Sudah Dicoba">Sudah Dicoba</option>
+              <option value="Wishlist">Wishlist (Pengen Coba)</option>
+            </select>
+          </div>
+          <div>
+            <label for="kuliner-kategori" class="block text-xs font-extrabold mb-1.5">Mood / Kategori</label>
+            <select id="kuliner-kategori" required class="nb-input w-full px-3 py-2.5 rounded-xl text-sm font-bold">
+              <option value="Soto &amp; Kuah">Soto &amp; Kuah</option>
+              <option value="Bebek &amp; Ayam">Bebek &amp; Ayam</option>
+              <option value="Steak &amp; Grill">Steak &amp; Grill</option>
+              <option value="Mie Pedas &amp; Bakso">Mie Pedas &amp; Bakso</option>
+              <option value="Coffee Shop">Coffee Shop</option>
+              <option value="Nasi &amp; Warteg">Nasi &amp; Warteg</option>
+              <option value="Seafood">Seafood</option>
+              <option value="Jajanan &amp; Dessert">Jajanan &amp; Dessert</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="kuliner-budget" class="block text-xs font-extrabold mb-1.5">Kisaran Harga Berdua</label>
+            <select id="kuliner-budget" required class="nb-input w-full px-3 py-2.5 rounded-xl text-sm font-bold">
+              <option value="Hemat (<30rb)">Hemat (&lt;30rb)</option>
+              <option value="Standar (30-60rb)" selected>Standar (30-60rb)</option>
+              <option value="Agak Sultan (60-80rb)">Agak Sultan (60-80rb)</option>
+              <option value="Sultan (>80rb)">Sultan (&gt;80rb / Over)</option>
+            </select>
+          </div>
+          <div>
+            <label for="kuliner-area" class="block text-xs font-extrabold mb-1.5">Area / Lokasi</label>
+            <input id="kuliner-area" type="text" required placeholder="Contoh: Kesambi / Cipto / Kota" class="nb-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-extrabold">Rating Pribadi</label>
+            <span id="kuliner-rating-label" class="text-xs font-extrabold px-2 py-0.5 rounded bg-[#FFE156] text-[#18181B] border border-[#18181B]">★ 4.5 / 5</span>
+          </div>
+          <input type="hidden" id="kuliner-rating" value="4.5" />
+          <div class="grid grid-cols-6 gap-1.5">
+            <button type="button" data-rate="0" class="btn-rate-pick nb-btn bg-white dark:bg-zinc-800 py-2 rounded-xl text-xs font-extrabold">Belum</button>
+            <button type="button" data-rate="3" class="btn-rate-pick nb-btn bg-white dark:bg-zinc-800 py-2 rounded-xl text-xs font-extrabold">★ 3</button>
+            <button type="button" data-rate="3.5" class="btn-rate-pick nb-btn bg-white dark:bg-zinc-800 py-2 rounded-xl text-xs font-extrabold">★ 3.5</button>
+            <button type="button" data-rate="4" class="btn-rate-pick nb-btn bg-white dark:bg-zinc-800 py-2 rounded-xl text-xs font-extrabold">★ 4</button>
+            <button type="button" data-rate="4.5" class="btn-rate-pick nb-btn bg-[#FFE156] text-[#18181B] py-2 rounded-xl text-xs font-extrabold">★ 4.5</button>
+            <button type="button" data-rate="5" class="btn-rate-pick nb-btn bg-white dark:bg-zinc-800 py-2 rounded-xl text-xs font-extrabold">★ 5</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="kuliner-catatan" class="block text-xs font-extrabold mb-1.5">Catatan Kecil (Menu Andalan / Spot Duduk Favorit)</label>
+          <textarea id="kuliner-catatan" rows="2" placeholder="Contoh: Bebek sambal mangga juara, spot lantai 2 dekat jendela adem buat ngobrol" class="nb-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold"></textarea>
+        </div>
+
+        <div>
+          <label for="kuliner-maps" class="block text-xs font-extrabold mb-1.5">Link Google Maps (Opsional)</label>
+          <input id="kuliner-maps" type="url" placeholder="https://maps.app.goo.gl/... (kosongkan = cari otomatis di Maps)" class="nb-input w-full px-3.5 py-2 rounded-xl text-xs font-mono font-semibold" />
+        </div>
+
+        <div class="pt-1 flex items-center gap-2.5">
+          <button type="button" id="btn-delete-in-kuliner-modal" class="hidden nb-btn bg-[#FFB3C6] text-[#18181B] px-3.5 py-3 rounded-xl text-xs font-extrabold" title="Hapus Tempat Ini">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="btn-cancel-kuliner" class="flex-1 nb-btn bg-white dark:bg-zinc-800 py-3 rounded-xl text-sm font-extrabold">
+            Batal
+          </button>
+          <button type="submit" id="btn-submit-kuliner" class="flex-[2] nb-btn-yellow py-3 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span id="btn-submit-kuliner-text">Simpan Tempat</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: POP-UP CATAT / EDIT PELUNASAN HUTANG (BAYAR HUTANG)
+  ======================================================================== -->
+  <div id="modal-payment" class="modal-backdrop fixed inset-0 z-[55] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="modal-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl nb-card overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 bg-[#A7F3B5] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between">
         <div>
@@ -1247,7 +1579,7 @@
   <!-- ========================================================================
        MODAL 2B: ATUR / EDIT SALDO BULANAN (RESET OTOMATIS TIAP BULAN)
   ======================================================================== -->
-  <div id="modal-saldo" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
+  <div id="modal-saldo" class="modal-backdrop fixed inset-0 z-[55] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="modal-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl nb-card overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 bg-[#FFE156] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between">
         <div>
@@ -1329,7 +1661,7 @@
   <!-- ========================================================================
        MODAL 2C: TAMBAH / EDIT HUTANG MANUAL (PER ORANG ATAU SPLIT 85/15)
   ======================================================================== -->
-  <div id="modal-manual-debt" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
+  <div id="modal-manual-debt" class="modal-backdrop fixed inset-0 z-[55] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="modal-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl nb-card overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-4 bg-[#FFD2A6] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between">
         <div>
@@ -1416,12 +1748,12 @@
   <!-- ========================================================================
        MODAL 3: KONEKSI GOOGLE SHEETS (AUTO-SAVE & RAPPIKAN KOLOM)
   ======================================================================== -->
-  <div id="modal-gsheet" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
+  <div id="modal-gsheet" class="modal-backdrop fixed inset-0 z-[55] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="modal-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl nb-card overflow-hidden">
       <div class="px-5 py-4 bg-[#A8D5FF] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between">
         <div>
           <h3 class="font-display text-base font-extrabold">Koneksi Google Sheets</h3>
-          <p class="text-xs font-bold opacity-80">Otomatis simpan data &amp; rapikan 6 tab GSheet</p>
+          <p class="text-xs font-bold opacity-80">Otomatis simpan data &amp; rapikan 7 tab GSheet</p>
         </div>
         <button id="btn-close-modal-gsheet" class="w-8 h-8 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1437,6 +1769,7 @@
           <p>&bull; <strong>Saldo_Bulanan</strong> (Saldo awal tiap bulan, reset otomatis tiap bulan)</p>
           <p>&bull; <strong>Rekap_Harian</strong> (Agregasi per hari + total all-time)</p>
           <p>&bull; <strong>Ringkasan_Hutang</strong> (Gabungan overbudget + manual Amri &amp; Yana)</p>
+          <p>&bull; <strong>Kuliner_Radar</strong> (Katalog tempat makan, wishlist &amp; rating)</p>
         </div>
 
         <div>
@@ -1462,7 +1795,7 @@
   <!-- ========================================================================
        MODAL 4: KONFIRMASI HAPUS (CUSTOM NEO-BRUTALIST MODAL)
   ======================================================================== -->
-  <div id="modal-confirm" class="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-[2px] p-4">
+  <div id="modal-confirm" class="modal-backdrop fixed inset-0 z-[65] flex items-center justify-center bg-black/60 backdrop-blur-[2px] p-4">
     <div class="modal-panel w-full max-w-sm rounded-3xl nb-card p-6 text-center">
       <div class="w-12 h-12 rounded-2xl bg-[#FFB3C6] text-[#18181B] border-2 border-[#18181B] flex items-center justify-center mx-auto mb-3">
         <i data-lucide="trash-2" class="w-6 h-6"></i>
@@ -1499,6 +1832,7 @@
     const YANA_NAME = 'Yana Cantik';
     const THEME_STORAGE_KEY = 'foodbudget_theme_nb_v1';
     const CUSTOM_GAS_URL_KEY = 'foodbudget_custom_gas_url_v1';
+    const KULINER_LOCAL_CACHE_KEY = 'foodbudget_kuliner_radar_v1';
 
     const MONTH_NAMES = [
       'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -1515,12 +1849,24 @@
       'Delivery/Online': '#FF6B9E'
     };
 
+    const WHEEL_SLICE_COLORS = [
+      '#FFE156', '#A7F3B5', '#FFB3C6', '#A8D5FF', '#FFD2A6', '#C4B5FD', '#FCA5A5', '#6EE7B7'
+    ];
+
+    const KULINER_BUDGET_COLORS = {
+      'Hemat (<30rb)': 'bg-[#A7F3B5] text-[#18181B]',
+      'Standar (30-60rb)': 'bg-[#A8D5FF] text-[#18181B]',
+      'Agak Sultan (60-80rb)': 'bg-[#FFE156] text-[#18181B]',
+      'Sultan (>80rb)': 'bg-[#FFB3C6] text-[#18181B]'
+    };
+
     const nowDate = new Date();
     const state = {
       transactions: [],
       payments: [],
       monthlySaldos: [],
       manualDebts: [],
+      kuliner: [],
       selectedYear: nowDate.getFullYear(),
       selectedMonth: nowDate.getMonth() + 1,
       selectedDate: null,
@@ -1530,6 +1876,19 @@
       searchQuery: '',
       filterCategory: 'ALL',
       filterWaktu: 'ALL',
+      kulinerSearch: '',
+      kulinerFilterStatus: 'ALL',
+      kulinerFilterCategory: 'ALL',
+      kulinerFilterBudget: 'ALL',
+      kulinerFilterArea: 'ALL',
+      wheelStatus: 'ALL',
+      wheelCategory: 'ALL',
+      wheelBudget: 'ALL',
+      wheelArea: 'ALL',
+      wheelRotation: 0,
+      isSpinning: false,
+      lastPickedKuliner: null,
+      kulinerModalTab: 'wheel',
       isConnected: false,
       isLoading: false,
       charts: {
@@ -2008,6 +2367,30 @@
       state.payments = normalizePersonRecords(data.pelunasan);
       state.monthlySaldos = Array.isArray(data.saldo_bulanan) ? data.saldo_bulanan : [];
       state.manualDebts = normalizePersonRecords(data.hutang_manual);
+      if (Array.isArray(data.kuliner)) {
+        state.kuliner = data.kuliner;
+        saveKulinerCache();
+      }
+    }
+
+    function loadKulinerCache() {
+      try {
+        const raw = localStorage.getItem(KULINER_LOCAL_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.kuliner = parsed;
+        }
+      } catch (e) {
+        // Ignore storage error
+      }
+    }
+
+    function saveKulinerCache() {
+      try {
+        localStorage.setItem(KULINER_LOCAL_CACHE_KEY, JSON.stringify(state.kuliner || []));
+      } catch (e) {
+        // Ignore storage error
+      }
     }
 
     async function fetchAllData(notifySuccess = false) {
@@ -2104,6 +2487,7 @@
         renderTransaksiLedger(analytics);
         renderManualDebtLedger(analytics);
         renderPelunasanLedger(analytics);
+        renderKulinerSection();
 
         if (window.lucide) {
           lucide.createIcons();
@@ -3072,6 +3456,677 @@
     }
 
     // ========================================================================
+    // "MAKAN DI MANA?" — KULINER & COFFEE SHOP RADAR + SPIN THE WHEEL
+    // ========================================================================
+    function getMapsHref(item) {
+      if (item && item.Maps_Url && /^https?:\/\//i.test(item.Maps_Url.trim())) {
+        return item.Maps_Url.trim();
+      }
+      const q = encodeURIComponent(`${item.Nama_Tempat || ''} ${item.Area || ''}`.trim());
+      return `https://www.google.com/maps/search/?api=1&query=${q}`;
+    }
+
+    function populateKulinerAreaDropdowns() {
+      const areas = Array.from(
+        new Set((state.kuliner || []).map(k => String(k.Area || '').trim()).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b));
+
+      const buildOptions = (selectedVal) => {
+        const opts = ['<option value="ALL">Semua Area</option>'];
+        areas.forEach(ar => {
+          opts.push(`<option value="${escapeHtml(ar)}">${escapeHtml(ar)}</option>`);
+        });
+        return opts.join('');
+      };
+
+      const catAreaEl = document.getElementById('kuliner-filter-area');
+      const wheelAreaEl = document.getElementById('wheel-filter-area');
+
+      if (catAreaEl) {
+        catAreaEl.innerHTML = buildOptions(state.kulinerFilterArea);
+        if (state.kulinerFilterArea !== 'ALL' && !areas.includes(state.kulinerFilterArea)) {
+          state.kulinerFilterArea = 'ALL';
+        }
+        catAreaEl.value = state.kulinerFilterArea;
+      }
+
+      if (wheelAreaEl) {
+        wheelAreaEl.innerHTML = buildOptions(state.wheelArea);
+        if (state.wheelArea !== 'ALL' && !areas.includes(state.wheelArea)) {
+          state.wheelArea = 'ALL';
+        }
+        wheelAreaEl.value = state.wheelArea;
+      }
+    }
+
+    function getFilteredWheelPool() {
+      return (state.kuliner || []).filter(item => {
+        if (state.wheelStatus !== 'ALL' && item.Status !== state.wheelStatus) return false;
+        if (state.wheelCategory !== 'ALL' && item.Kategori !== state.wheelCategory) return false;
+        if (state.wheelArea !== 'ALL' && item.Area !== state.wheelArea) return false;
+        if (state.wheelBudget === 'AMAN_80K') {
+          if (item.Budget === 'Sultan (>80rb)') return false;
+        } else if (state.wheelBudget !== 'ALL' && item.Budget !== state.wheelBudget) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function renderKulinerSection() {
+      const list = state.kuliner || [];
+      populateKulinerAreaDropdowns();
+
+      // Update status counts & buttons
+      const triedCount = list.filter(k => k.Status === 'Sudah Dicoba').length;
+      const wishCount = list.filter(k => k.Status === 'Wishlist').length;
+
+      const cAll = document.getElementById('kuliner-count-all');
+      const cTried = document.getElementById('kuliner-count-tried');
+      const cWish = document.getElementById('kuliner-count-wish');
+      const cTab = document.getElementById('kuliner-tab-count');
+      if (cAll) cAll.textContent = String(list.length);
+      if (cTried) cTried.textContent = String(triedCount);
+      if (cWish) cWish.textContent = String(wishCount);
+      if (cTab) cTab.textContent = String(list.length);
+
+      document.querySelectorAll('.btn-kuliner-status').forEach(btn => {
+        const isActive = btn.dataset.kstatus === state.kulinerFilterStatus;
+        btn.className = `btn-kuliner-status px-2.5 sm:px-3 py-1.5 rounded-lg transition ${
+          isActive
+            ? 'bg-[#FFE156] text-[#18181B] border-2 border-[#18181B]'
+            : 'text-[#18181B] dark:text-zinc-200 border-2 border-transparent hover:bg-white/60 dark:hover:bg-zinc-700'
+        }`;
+      });
+
+      // Filter catalog
+      const q = state.kulinerSearch.trim().toLowerCase();
+      const filteredCatalog = list
+        .filter(item => {
+          if (state.kulinerFilterStatus !== 'ALL' && item.Status !== state.kulinerFilterStatus) return false;
+          if (state.kulinerFilterCategory !== 'ALL' && item.Kategori !== state.kulinerFilterCategory) return false;
+          if (state.kulinerFilterBudget !== 'ALL' && item.Budget !== state.kulinerFilterBudget) return false;
+          if (state.kulinerFilterArea !== 'ALL' && item.Area !== state.kulinerFilterArea) return false;
+          if (q) {
+            const hay = `${item.Nama_Tempat} ${item.Kategori} ${item.Area} ${item.Catatan} ${item.Budget}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (b.Rating !== a.Rating) return (Number(b.Rating) || 0) - (Number(a.Rating) || 0);
+          return String(a.Nama_Tempat || '').localeCompare(String(b.Nama_Tempat || ''));
+        });
+
+      const grid = document.getElementById('kuliner-catalog-grid');
+      if (grid) {
+        if (filteredCatalog.length === 0) {
+          grid.innerHTML = `
+            <div class="sm:col-span-2 rounded-2xl border-2 border-dashed border-[#18181B]/30 dark:border-zinc-600 p-8 text-center space-y-2.5">
+              <div class="w-11 h-11 rounded-2xl bg-[#FFE156] text-[#18181B] border-2 border-[#18181B] flex items-center justify-center mx-auto">
+                <i data-lucide="coffee" class="w-5 h-5"></i>
+              </div>
+              <p class="font-display font-extrabold text-sm">
+                ${list.length === 0 ? 'Belum ada tempat di Kuliner Radar!' : 'Tidak ada tempat sesuai filter ini.'}
+              </p>
+              <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 max-w-sm mx-auto">
+                ${list.length === 0
+                  ? 'Tambahkan spot soto, bebek, steak, mie pedas, atau coffee shop favorit kalian, atau klik "Isi Contoh Cepat" di atas untuk langsung coba Spin the Wheel!'
+                  : 'Coba ubah filter kategori, budget, atau area di atas.'}
+              </p>
+            </div>
+          `;
+        } else {
+          grid.innerHTML = filteredCatalog.map(item => {
+            const isTried = item.Status === 'Sudah Dicoba';
+            const statusPill = isTried
+              ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#A7F3B5] text-[#18181B] border border-[#18181B]">Dicoba</span>`
+              : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#C4B5FD] text-[#18181B] border border-[#18181B]">Wishlist</span>`;
+            const budgetCls = KULINER_BUDGET_COLORS[item.Budget] || 'bg-[#FFF8E7] text-[#18181B]';
+            const ratingNum = Number(item.Rating) || 0;
+            const ratingBadge = ratingNum > 0
+              ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-[#FFE156] text-[#18181B] border border-[#18181B] tabular-nums shrink-0">★ ${ratingNum.toFixed(1).replace('.0', '')}</span>`
+              : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg bg-white dark:bg-zinc-800 border border-[#18181B] dark:border-zinc-400 shrink-0">Baru</span>`;
+
+            return `
+              <div class="rounded-2xl bg-[#FFF8E7] dark:bg-zinc-900 border-2 border-[#18181B] dark:border-zinc-300 shadow-[3px_3px_0px_#18181B] p-3.5 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      ${statusPill}
+                      <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${budgetCls} border border-[#18181B]">${escapeHtml(item.Budget)}</span>
+                    </div>
+                    ${ratingBadge}
+                  </div>
+
+                  <div>
+                    <h4 class="font-display font-extrabold text-sm sm:text-base leading-snug">${escapeHtml(item.Nama_Tempat)}</h4>
+                    <p class="text-[11px] font-bold text-zinc-600 dark:text-zinc-400 flex items-center gap-1 mt-0.5">
+                      <span>${escapeHtml(item.Kategori)}</span>
+                      <span>&bull;</span>
+                      <i data-lucide="map-pin" class="w-3 h-3 inline shrink-0"></i>
+                      <span class="truncate">${escapeHtml(item.Area || 'Umum')}</span>
+                    </p>
+                  </div>
+
+                  ${item.Catatan
+                    ? `<p class="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 bg-white/90 dark:bg-zinc-800 rounded-xl px-2.5 py-2 border border-[#18181B]/20 dark:border-zinc-600 leading-relaxed">"${escapeHtml(item.Catatan)}"</p>`
+                    : ''}
+                </div>
+
+                <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-[#18181B]/15 dark:border-zinc-700">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-eat-kuliner="${escapeHtml(item.ID)}" title="Langsung catat transaksi makan di sini" class="btn-eat-kuliner nb-btn bg-[#A7F3B5] text-[#18181B] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold">
+                      <i data-lucide="utensils" class="w-3 h-3"></i>
+                      Makan
+                    </button>
+                    <a href="${escapeHtml(getMapsHref(item))}" target="_blank" rel="noopener noreferrer" title="Buka di Google Maps" class="nb-btn bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 p-1.5 rounded-lg inline-flex items-center justify-center">
+                      <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                    </a>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-edit-kuliner="${escapeHtml(item.ID)}" class="btn-edit-kuliner nb-btn bg-[#A8D5FF] text-[#18181B] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold">
+                      <i data-lucide="pencil" class="w-3 h-3"></i>
+                      Edit
+                    </button>
+                    <button type="button" data-del-kuliner="${escapeHtml(item.ID)}" class="btn-del-kuliner nb-btn bg-[#FFB3C6] text-[#18181B] p-1.5 rounded-lg" title="Hapus">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          bindKulinerCardActions(grid);
+        }
+      }
+
+      // Update Wheel Pool & Redraw Canvas
+      const pool = getFilteredWheelPool();
+      const poolBadge = document.getElementById('wheel-pool-badge');
+      if (poolBadge) {
+        poolBadge.textContent = `${pool.length} Pilihan`;
+      }
+      drawSpinWheel(pool, state.wheelRotation);
+    }
+
+    function bindKulinerCardActions(root) {
+      root.querySelectorAll('.btn-eat-kuliner').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.kuliner.find(k => k.ID === btn.dataset.eatKuliner);
+          if (item) openTrxModalFromKuliner(item);
+        });
+      });
+
+      root.querySelectorAll('.btn-edit-kuliner').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.kuliner.find(k => k.ID === btn.dataset.editKuliner);
+          if (item) openKulinerModal(item);
+        });
+      });
+
+      root.querySelectorAll('.btn-del-kuliner').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.kuliner.find(k => k.ID === btn.dataset.delKuliner);
+          if (!item) return;
+          openConfirmDelete(
+            'Hapus Tempat Kuliner?',
+            `"${item.Nama_Tempat}" (${item.Area}) akan dihapus dari Kuliner Radar.`,
+            async () => {
+              await deleteKulinerRecord(item.ID);
+            }
+          );
+        });
+      });
+    }
+
+    function openTrxModalFromKuliner(item) {
+      closeModal('modal-kuliner-radar');
+      openTrxModal(null, getTodayISO());
+      const descEl = document.getElementById('trx-deskripsi');
+      const catEl = document.getElementById('trx-kategori');
+      const waktuEl = document.getElementById('trx-waktu');
+
+      const hour = new Date().getHours();
+      let autoWaktu = 'Siang';
+      let autoKat = 'Makan Siang';
+      if (hour >= 4 && hour < 11) {
+        autoWaktu = 'Pagi';
+        autoKat = 'Sarapan';
+      } else if (hour >= 15 && hour < 18) {
+        autoWaktu = 'Sore';
+        autoKat = 'Jajan/Kopi';
+      } else if (hour >= 18) {
+        autoWaktu = 'Malam';
+        autoKat = 'Makan Malam';
+      }
+
+      if (item.Kategori === 'Coffee Shop' || item.Kategori === 'Jajanan & Dessert') {
+        autoKat = 'Jajan/Kopi';
+      }
+
+      if (waktuEl) waktuEl.value = autoWaktu;
+      if (catEl) catEl.value = autoKat;
+      if (descEl) descEl.value = `${item.Nama_Tempat}${item.Area ? ' (' + item.Area + ')' : ''}`;
+
+      setTimeout(() => {
+        document.getElementById('trx-nominal')?.focus();
+      }, 150);
+    }
+
+    function drawSpinWheel(pool, rotationRad) {
+      const canvas = document.getElementById('kuliner-wheel-canvas');
+      if (!canvas) return;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssSize = canvas.clientWidth || 280;
+      const targetPx = Math.round(cssSize * dpr);
+      if (canvas.width !== targetPx || canvas.height !== targetPx) {
+        canvas.width = targetPx;
+        canvas.height = targetPx;
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const cx = cssSize / 2;
+      const cy = cssSize / 2;
+      const radius = cssSize / 2 - 4;
+
+      ctx.clearRect(0, 0, cssSize, cssSize);
+
+      if (!pool || pool.length === 0) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFF8E7';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#18181B';
+        ctx.stroke();
+
+        ctx.fillStyle = '#52525B';
+        ctx.font = '800 12px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Belum ada pilihan', cx, cy - 38);
+        ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText('Tambah tempat / ubah filter', cx, cy + 44);
+        ctx.restore();
+        return;
+      }
+
+      const count = pool.length;
+      const sliceAngle = (Math.PI * 2) / count;
+
+      for (let i = 0; i < count; i++) {
+        const startA = rotationRad + i * sliceAngle;
+        const endA = startA + sliceAngle;
+        const midA = startA + sliceAngle / 2;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startA, endA);
+        ctx.closePath();
+
+        ctx.fillStyle = WHEEL_SLICE_COLORS[i % WHEEL_SLICE_COLORS.length];
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#18181B';
+        ctx.stroke();
+
+        // Draw slice label
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(midA);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#18181B';
+
+        const fontSize = count > 10 ? 9.5 : (count > 6 ? 10.5 : 11.5);
+        ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+
+        const maxChars = count > 10 ? 11 : (count > 6 ? 13 : 15);
+        const rawLabel = String(pool[i].Nama_Tempat || 'Tempat');
+        const label = rawLabel.length > maxChars ? rawLabel.slice(0, maxChars - 1) + '…' : rawLabel;
+        ctx.fillText(label, radius - 14, 0);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function spinTheWheel() {
+      if (state.isSpinning) return;
+
+      const pool = getFilteredWheelPool();
+      if (pool.length === 0) {
+        showToast('Tidak ada tempat sesuai filter. Tambah tempat atau reset filter dulu!', 'info');
+        return;
+      }
+
+      state.isSpinning = true;
+      const spinBtn = document.getElementById('btn-spin-wheel');
+      const spinText = document.getElementById('btn-spin-text');
+      if (spinBtn) spinBtn.disabled = true;
+      if (spinText) spinText.textContent = 'Sedang Memutar...';
+
+      const count = pool.length;
+      const sliceAngle = (Math.PI * 2) / count;
+      const targetIndex = Math.floor(Math.random() * count);
+
+      // Pastikan pointer di jam 12 (1.5 * PI) mendarat akurat di dalam slice targetIndex
+      const twoPi = Math.PI * 2;
+      const desiredMod = (((1.5 * Math.PI - (targetIndex + 0.5) * sliceAngle) % twoPi) + twoPi) % twoPi;
+      const currentMod = ((state.wheelRotation % twoPi) + twoPi) % twoPi;
+      const deltaToTarget = (desiredMod - currentMod + twoPi) % twoPi;
+      const extraSpins = (5 + Math.floor(Math.random() * 3)) * twoPi;
+      const jitter = count > 1 ? (Math.random() - 0.5) * sliceAngle * 0.5 : 0;
+
+      const startRot = state.wheelRotation;
+      const endRot = startRot + extraSpins + deltaToTarget + jitter;
+      const durationMs = 3600;
+      const startTime = performance.now();
+
+      function animateFrame(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        // Cubic ease-out smooth deceleration
+        const eased = 1 - Math.pow(1 - t, 3);
+        const currentRot = startRot + (endRot - startRot) * eased;
+
+        state.wheelRotation = currentRot;
+        drawSpinWheel(pool, currentRot);
+
+        if (t < 1) {
+          requestAnimationFrame(animateFrame);
+        } else {
+          state.isSpinning = false;
+          if (spinBtn) spinBtn.disabled = false;
+          if (spinText) spinText.textContent = 'Putar Lagi!';
+
+          // Verifikasi pemenang tepat di bawah pointer jam 12
+          const rel = (((1.5 * Math.PI - state.wheelRotation) % twoPi) + twoPi) % twoPi;
+          const winnerIdx = Math.floor(rel / sliceAngle) % count;
+          const winner = pool[winnerIdx] || pool[targetIndex];
+          state.lastPickedKuliner = winner;
+          renderWheelWinner(winner);
+          showToast(`🎉 Pilihan jatuh ke: ${winner.Nama_Tempat}!`, 'success');
+        }
+      }
+
+      requestAnimationFrame(animateFrame);
+    }
+
+    function renderWheelWinner(item) {
+      const card = document.getElementById('wheel-winner-card');
+      if (!card || !item) return;
+
+      document.getElementById('winner-name').textContent = item.Nama_Tempat;
+      document.getElementById('winner-meta').textContent = `${item.Status} • ${item.Kategori} • ${item.Budget} • ${item.Area}`;
+
+      const ratingNum = Number(item.Rating) || 0;
+      document.getElementById('winner-rating').textContent = ratingNum > 0
+        ? `★ ${ratingNum.toFixed(1).replace('.0', '')}`
+        : 'Wishlist';
+
+      const noteEl = document.getElementById('winner-note');
+      if (item.Catatan) {
+        noteEl.textContent = `Catatan: "${item.Catatan}"`;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.textContent = 'Belum ada catatan khusus — cocok langsung gas coba!';
+        noteEl.classList.remove('hidden');
+      }
+
+      const mapsLink = document.getElementById('btn-winner-maps');
+      if (mapsLink) mapsLink.href = getMapsHref(item);
+
+      card.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons({ nodes: [card] });
+    }
+
+    function setKulinerRatingUI(val) {
+      const num = parseFloat(val) || 0;
+      document.getElementById('kuliner-rating').value = String(num);
+      const label = document.getElementById('kuliner-rating-label');
+      if (label) {
+        label.textContent = num > 0 ? `★ ${num} / 5` : 'Belum dirating';
+      }
+      document.querySelectorAll('.btn-rate-pick').forEach(btn => {
+        const isActive = parseFloat(btn.dataset.rate) === num;
+        btn.className = isActive
+          ? 'btn-rate-pick nb-btn bg-[#FFE156] text-[#18181B] py-2 rounded-xl text-xs font-extrabold'
+          : 'btn-rate-pick nb-btn bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 py-2 rounded-xl text-xs font-extrabold';
+      });
+    }
+
+    function switchKulinerRadarTab(tabName) {
+      state.kulinerModalTab = tabName === 'catalog' ? 'catalog' : 'wheel';
+      const wheelPanel = document.getElementById('kr-panel-wheel');
+      const catalogPanel = document.getElementById('kr-panel-catalog');
+
+      if (wheelPanel && catalogPanel) {
+        if (state.kulinerModalTab === 'wheel') {
+          wheelPanel.classList.remove('hidden');
+          catalogPanel.classList.add('hidden', 'lg:block');
+          requestAnimationFrame(() => drawSpinWheel(getFilteredWheelPool(), state.wheelRotation));
+        } else {
+          wheelPanel.classList.add('hidden', 'lg:block');
+          catalogPanel.classList.remove('hidden');
+        }
+      }
+
+      document.querySelectorAll('.btn-kr-tab').forEach(btn => {
+        const isActive = btn.dataset.krtab === state.kulinerModalTab;
+        btn.className = isActive
+          ? 'btn-kr-tab py-2 rounded-lg bg-[#FFE156] text-[#18181B] border-2 border-[#18181B] flex items-center justify-center gap-1.5 transition'
+          : 'btn-kr-tab py-2 rounded-lg text-[#18181B] dark:text-zinc-200 border-2 border-transparent flex items-center justify-center gap-1.5 transition';
+      });
+    }
+
+    function openKulinerRadarModal(initialTab = 'wheel') {
+      openModal('modal-kuliner-radar');
+      switchKulinerRadarTab(initialTab);
+      renderKulinerSection();
+      if (window.lucide) lucide.createIcons();
+      requestAnimationFrame(() => {
+        drawSpinWheel(getFilteredWheelPool(), state.wheelRotation);
+      });
+    }
+
+    function openKulinerModal(item = null) {
+      const isEdit = Boolean(item && item.ID);
+      document.getElementById('kuliner-id').value = isEdit ? item.ID : '';
+      document.getElementById('modal-kuliner-title').textContent = isEdit ? 'Edit Tempat Kuliner' : 'Tambah Tempat Kuliner';
+      document.getElementById('modal-kuliner-edit-badge').classList.toggle('hidden', !isEdit);
+      document.getElementById('btn-submit-kuliner-text').textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Tempat';
+      document.getElementById('btn-delete-in-kuliner-modal').classList.toggle('hidden', !isEdit);
+
+      document.getElementById('kuliner-nama').value = isEdit ? (item.Nama_Tempat || '') : '';
+      document.getElementById('kuliner-status').value = isEdit ? (item.Status || 'Sudah Dicoba') : 'Sudah Dicoba';
+      document.getElementById('kuliner-kategori').value = isEdit ? (item.Kategori || 'Bebek & Ayam') : 'Bebek & Ayam';
+      document.getElementById('kuliner-budget').value = isEdit ? (item.Budget || 'Standar (30-60rb)') : 'Standar (30-60rb)';
+      document.getElementById('kuliner-area').value = isEdit ? (item.Area || '') : '';
+      document.getElementById('kuliner-catatan').value = isEdit ? (item.Catatan || '') : '';
+      document.getElementById('kuliner-maps').value = isEdit ? (item.Maps_Url || '') : '';
+      setKulinerRatingUI(isEdit ? (item.Rating || 0) : 4.5);
+
+      openModal('modal-kuliner');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function saveKulinerRecord(payload, isEdit) {
+      try {
+        const action = isEdit ? 'update_kuliner' : 'add_kuliner';
+        await postToGas(action, { data: payload });
+        saveKulinerCache();
+        renderKulinerSection();
+        if (window.lucide) lucide.createIcons();
+        showToast(isEdit ? 'Tempat kuliner diperbarui di Google Sheets!' : 'Tempat kuliner tersimpan ke Google Sheets!', 'success');
+      } catch (err) {
+        // Fallback rapi jika Code.gs belum di-deploy ke versi terbaru
+        if (String(err.message || '').includes('Aksi tidak dikenali')) {
+          if (isEdit) {
+            state.kuliner = state.kuliner.map(k => k.ID === payload.ID ? { ...k, ...payload } : k);
+          } else {
+            const localItem = {
+              ...payload,
+              ID: 'KUL-' + Date.now().toString(36).toUpperCase(),
+              Created_At: new Date().toISOString()
+            };
+            state.kuliner = [localItem, ...state.kuliner];
+          }
+          saveKulinerCache();
+          renderKulinerSection();
+          if (window.lucide) lucide.createIcons();
+          showToast('Tersimpan lokal! Deploy ulang Code.gs versi baru agar sinkron ke tab Kuliner_Radar.', 'info');
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    async function deleteKulinerRecord(id) {
+      try {
+        await postToGas('delete_kuliner', { id });
+        saveKulinerCache();
+        renderKulinerSection();
+        if (window.lucide) lucide.createIcons();
+        showToast('Tempat kuliner berhasil dihapus!', 'success');
+      } catch (err) {
+        if (String(err.message || '').includes('Aksi tidak dikenali')) {
+          state.kuliner = state.kuliner.filter(k => k.ID !== id);
+          saveKulinerCache();
+          renderKulinerSection();
+          if (window.lucide) lucide.createIcons();
+          showToast('Dihapus lokal! Deploy ulang Code.gs versi baru untuk sinkron GSheet.', 'info');
+        } else {
+          showToast(`Gagal menghapus kuliner: ${err.message}`, 'error');
+        }
+      }
+    }
+
+    async function seedSampleKuliner() {
+      const samples = [
+        {
+          Nama_Tempat: 'Empal Gentong & Soto',
+          Status: 'Sudah Dicoba',
+          Kategori: 'Soto & Kuah',
+          Budget: 'Standar (30-60rb)',
+          Area: 'Tuparev',
+          Rating: 5,
+          Catatan: 'Kuah gurih mantap, tambah sate kambing & kerupuk kulit!',
+          Maps_Url: ''
+        },
+        {
+          Nama_Tempat: 'Bebek Goreng Sambal Ijo',
+          Status: 'Sudah Dicoba',
+          Kategori: 'Bebek & Ayam',
+          Budget: 'Standar (30-60rb)',
+          Area: 'Cipto',
+          Rating: 4.5,
+          Catatan: 'Bebek empuk, sambal ijo & kol gorengnya wajib pesan.',
+          Maps_Url: ''
+        },
+        {
+          Nama_Tempat: 'Mie Pedas Level & Dimsum',
+          Status: 'Sudah Dicoba',
+          Kategori: 'Mie Pedas & Bakso',
+          Budget: 'Hemat (<30rb)',
+          Area: 'Kesambi',
+          Rating: 4.5,
+          Catatan: 'Murah meriah cocok tanggal tua, pangsit gorengnya juara.',
+          Maps_Url: ''
+        },
+        {
+          Nama_Tempat: 'Steak & Grill Date Night',
+          Status: 'Wishlist',
+          Kategori: 'Steak & Grill',
+          Budget: 'Sultan (>80rb)',
+          Area: 'Kota',
+          Rating: 0,
+          Catatan: 'Pengen coba sirloin saus mushroom pas weekend atau gajian.',
+          Maps_Url: ''
+        },
+        {
+          Nama_Tempat: 'Coffee Shop Cozy Sore',
+          Status: 'Sudah Dicoba',
+          Kategori: 'Coffee Shop',
+          Budget: 'Standar (30-60rb)',
+          Area: 'Kesambi',
+          Rating: 5,
+          Catatan: 'Es kopi susu aren creamy, spot duduk outdoor belakang adem buat ngobrol.',
+          Maps_Url: ''
+        },
+        {
+          Nama_Tempat: 'Seafood Bakar Pinggir Jalan',
+          Status: 'Wishlist',
+          Kategori: 'Seafood',
+          Budget: 'Agak Sultan (60-80rb)',
+          Area: 'Kedawung',
+          Rating: 0,
+          Catatan: 'Menu andalan cumi saus padang & kerang ijo, enak buat makan malam.',
+          Maps_Url: ''
+        }
+      ];
+
+      const existingNames = new Set((state.kuliner || []).map(k => String(k.Nama_Tempat || '').toLowerCase()));
+      const toInsert = samples.filter(s => !existingNames.has(s.Nama_Tempat.toLowerCase()));
+
+      if (toInsert.length === 0) {
+        showToast('Semua tempat contoh sudah ada di katalog Anda!', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('btn-seed-kuliner');
+      if (btn) btn.disabled = true;
+      showToast(`Menambahkan ${toInsert.length} tempat kuliner contoh...`, 'info');
+
+      let fallbackMode = false;
+      try {
+        for (const item of toInsert) {
+          if (!fallbackMode) {
+            try {
+              await postToGas('add_kuliner', { data: item });
+            } catch (err) {
+              if (String(err.message || '').includes('Aksi tidak dikenali')) {
+                fallbackMode = true;
+                state.kuliner.push({
+                  ...item,
+                  ID: 'KUL-' + Date.now().toString(36).toUpperCase() + '-' + Math.floor(100 + Math.random() * 899),
+                  Created_At: new Date().toISOString()
+                });
+              } else {
+                throw err;
+              }
+            }
+          } else {
+            state.kuliner.push({
+              ...item,
+              ID: 'KUL-' + Date.now().toString(36).toUpperCase() + '-' + Math.floor(100 + Math.random() * 899),
+              Created_At: new Date().toISOString()
+            });
+          }
+        }
+        saveKulinerCache();
+        renderKulinerSection();
+        if (window.lucide) lucide.createIcons();
+        showToast(
+          fallbackMode
+            ? `${toInsert.length} contoh ditambahkan lokal! Deploy ulang Code.gs agar tersimpan di tab Kuliner_Radar.`
+            : `${toInsert.length} contoh kuliner siap diputar di Spin the Wheel!`,
+          fallbackMode ? 'info' : 'success'
+        );
+      } catch (err) {
+        showToast(`Gagal mengisi contoh: ${err.message}`, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // ========================================================================
     // MODALS: TRANSAKSI, PELUNASAN, SALDO BULANAN, HUTANG MANUAL, GSHEET, HAPUS
     // ========================================================================
     function openModal(id) {
@@ -3433,7 +4488,7 @@
 
       document.getElementById('btn-format-gsheet')?.addEventListener('click', async () => {
         try {
-          showToast('Merapikan 6 tab Google Sheets...', 'info');
+          showToast('Merapikan 7 tab Google Sheets...', 'info');
           await postToGas('sync_format', {});
           renderAll();
           showToast('Seluruh kolom & rekap Google Sheets berhasil dirapikan!', 'success');
@@ -3800,6 +4855,151 @@
         }
       });
 
+      // --- Section 6: Kuliner Radar & Spin the Wheel (Pop-Up) ---
+      document.getElementById('btn-nav-kuliner')?.addEventListener('click', () => openKulinerRadarModal('wheel'));
+      document.getElementById('btn-hero-kuliner')?.addEventListener('click', () => openKulinerRadarModal('wheel'));
+      document.getElementById('btn-mobile-kuliner')?.addEventListener('click', () => openKulinerRadarModal('wheel'));
+      document.getElementById('btn-close-modal-kuliner-radar')?.addEventListener('click', () => closeModal('modal-kuliner-radar'));
+
+      document.querySelectorAll('.btn-kr-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchKulinerRadarTab(btn.dataset.krtab));
+      });
+
+      document.getElementById('btn-open-add-kuliner')?.addEventListener('click', () => openKulinerModal());
+      document.getElementById('btn-seed-kuliner')?.addEventListener('click', seedSampleKuliner);
+      document.getElementById('btn-close-modal-kuliner')?.addEventListener('click', () => closeModal('modal-kuliner'));
+      document.getElementById('btn-cancel-kuliner')?.addEventListener('click', () => closeModal('modal-kuliner'));
+
+      document.querySelectorAll('.btn-rate-pick').forEach(btn => {
+        btn.addEventListener('click', () => setKulinerRatingUI(btn.dataset.rate));
+      });
+
+      document.getElementById('kuliner-status')?.addEventListener('change', e => {
+        if (e.target.value === 'Wishlist' && parseFloat(document.getElementById('kuliner-rating').value) > 0 && !document.getElementById('kuliner-id').value) {
+          setKulinerRatingUI(0);
+        }
+      });
+
+      document.getElementById('btn-delete-in-kuliner-modal')?.addEventListener('click', () => {
+        const id = document.getElementById('kuliner-id').value;
+        const item = state.kuliner.find(k => k.ID === id);
+        if (!item) return;
+        closeModal('modal-kuliner');
+        openConfirmDelete(
+          'Hapus Tempat Kuliner?',
+          `"${item.Nama_Tempat}" akan dihapus dari Kuliner Radar.`,
+          async () => {
+            await deleteKulinerRecord(item.ID);
+          }
+        );
+      });
+
+      document.getElementById('form-kuliner')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-submit-kuliner');
+        const id = document.getElementById('kuliner-id').value.trim();
+
+        const payload = {
+          ID: id || undefined,
+          Nama_Tempat: document.getElementById('kuliner-nama').value.trim(),
+          Status: document.getElementById('kuliner-status').value,
+          Kategori: document.getElementById('kuliner-kategori').value,
+          Budget: document.getElementById('kuliner-budget').value,
+          Area: document.getElementById('kuliner-area').value.trim() || 'Umum',
+          Rating: parseFloat(document.getElementById('kuliner-rating').value) || 0,
+          Catatan: document.getElementById('kuliner-catatan').value.trim(),
+          Maps_Url: document.getElementById('kuliner-maps').value.trim()
+        };
+
+        if (!payload.Nama_Tempat) {
+          showToast('Nama tempat wajib diisi.', 'error');
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          await saveKulinerRecord(payload, Boolean(id));
+          closeModal('modal-kuliner');
+        } catch (err) {
+          showToast(`Gagal menyimpan tempat kuliner: ${err.message}`, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Catalog Filters
+      document.querySelectorAll('.btn-kuliner-status').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.kulinerFilterStatus = btn.dataset.kstatus;
+          renderKulinerSection();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+
+      document.getElementById('kuliner-search')?.addEventListener('input', e => {
+        state.kulinerSearch = e.target.value;
+        renderKulinerSection();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('kuliner-filter-category')?.addEventListener('change', e => {
+        state.kulinerFilterCategory = e.target.value;
+        renderKulinerSection();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('kuliner-filter-budget')?.addEventListener('change', e => {
+        state.kulinerFilterBudget = e.target.value;
+        renderKulinerSection();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('kuliner-filter-area')?.addEventListener('change', e => {
+        state.kulinerFilterArea = e.target.value;
+        renderKulinerSection();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      // Wheel Filters & Spin Triggers
+      const onWheelFilterChange = () => {
+        state.wheelStatus = document.getElementById('wheel-filter-status')?.value || 'ALL';
+        state.wheelCategory = document.getElementById('wheel-filter-category')?.value || 'ALL';
+        state.wheelBudget = document.getElementById('wheel-filter-budget')?.value || 'ALL';
+        state.wheelArea = document.getElementById('wheel-filter-area')?.value || 'ALL';
+        renderKulinerSection();
+      };
+
+      document.getElementById('wheel-filter-status')?.addEventListener('change', onWheelFilterChange);
+      document.getElementById('wheel-filter-category')?.addEventListener('change', onWheelFilterChange);
+      document.getElementById('wheel-filter-budget')?.addEventListener('change', onWheelFilterChange);
+      document.getElementById('wheel-filter-area')?.addEventListener('change', onWheelFilterChange);
+
+      document.getElementById('btn-reset-wheel-filter')?.addEventListener('click', () => {
+        state.wheelStatus = 'ALL';
+        state.wheelCategory = 'ALL';
+        state.wheelBudget = 'ALL';
+        state.wheelArea = 'ALL';
+        const sEl = document.getElementById('wheel-filter-status');
+        const cEl = document.getElementById('wheel-filter-category');
+        const bEl = document.getElementById('wheel-filter-budget');
+        const aEl = document.getElementById('wheel-filter-area');
+        if (sEl) sEl.value = 'ALL';
+        if (cEl) cEl.value = 'ALL';
+        if (bEl) bEl.value = 'ALL';
+        if (aEl) aEl.value = 'ALL';
+        renderKulinerSection();
+      });
+
+      document.getElementById('btn-spin-wheel')?.addEventListener('click', spinTheWheel);
+      document.getElementById('btn-spin-hub')?.addEventListener('click', spinTheWheel);
+      document.getElementById('btn-winner-eat-here')?.addEventListener('click', () => {
+        if (state.lastPickedKuliner) openTrxModalFromKuliner(state.lastPickedKuliner);
+      });
+
+      window.addEventListener('resize', () => {
+        drawSpinWheel(getFilteredWheelPool(), state.wheelRotation);
+      });
+
       // --- Modal 4: Konfirmasi Hapus ---
       document.getElementById('btn-confirm-cancel')?.addEventListener('click', () => {
         state.pendingDelete = null;
@@ -3827,6 +5027,28 @@
           }
         });
       });
+
+      // Tutup modal teratas saat tekan tombol Escape
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        const order = [
+          'modal-confirm',
+          'modal-kuliner',
+          'modal-transaksi',
+          'modal-payment',
+          'modal-saldo',
+          'modal-manual-debt',
+          'modal-gsheet',
+          'modal-kuliner-radar'
+        ];
+        for (const id of order) {
+          const el = document.getElementById(id);
+          if (el && el.classList.contains('open')) {
+            el.classList.remove('open');
+            break;
+          }
+        }
+      });
     }
 
     // ========================================================================
@@ -3834,6 +5056,7 @@
     // ========================================================================
     window.addEventListener('load', () => {
       initTheme();
+      loadKulinerCache();
       initPeriodSelectors();
       bindEvents();
       renderAll();
