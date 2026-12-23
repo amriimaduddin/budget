@@ -238,7 +238,7 @@
             <span class="font-display font-extrabold text-xs sm:text-sm tracking-[0.16em] uppercase">
               FOOD TRACKER
             </span>
-            <button type="button" id="connection-badge" title="Atur Koneksi Google Sheets" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-md border-2 border-[#18181B] cursor-pointer"></button>
+            <button type="button" id="connection-badge" title="Status Koneksi Google Sheets" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border-2 border-[#18181B] bg-[#A7F3B5] text-[#18181B] cursor-pointer">GSHEET LIVE</button>
           </div>
           <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 hidden sm:block">
             Catatan budget makan &bull; 80rb/hari
@@ -292,27 +292,6 @@
 
   <!-- Main Content Container -->
   <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
-
-    <!-- Connection / Demo Status Banner -->
-    <div id="demo-banner" class="hidden nb-card-sm rounded-2xl px-4 py-3 bg-[#FFD2A6] text-[#18181B] flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 text-xs sm:text-sm font-semibold">
-        <span class="w-8 h-8 rounded-lg bg-white border-2 border-[#18181B] flex items-center justify-center shrink-0">
-          <i data-lucide="database" class="w-4 h-4"></i>
-        </span>
-        <div>
-          <span class="font-extrabold">Mode Demo Lokal:</span>
-          <span>Hubungkan URL Web App Google Sheets agar semua transaksi &amp; rekap otomatis tersimpan rapi di GSheet.</span>
-        </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="btn-banner-connect" class="nb-btn-yellow text-xs font-extrabold px-3.5 py-1.5 rounded-xl">
-          Hubungkan GSheet &rarr;
-        </button>
-        <button id="btn-reset-demo" class="nb-btn bg-white text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
-          Reset Demo
-        </button>
-      </div>
-    </div>
 
     <!-- Loading Skeleton -->
     <div id="loading-skeleton" class="hidden space-y-5">
@@ -1171,16 +1150,16 @@
           <label for="gsheet-url-input" class="block text-xs font-extrabold mb-1.5">URL Web App Google Apps Script</label>
           <input id="gsheet-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="nb-input w-full px-3.5 py-2.5 rounded-xl text-xs font-mono font-bold" />
           <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 mt-1.5">
-            Kosongkan untuk kembali ke Mode Demo Lokal. Anda juga bisa menempelkan URL langsung di konstanta <code>GAS_WEBAPP_URL</code> pada <code>index.html</code>.
+            Sudah terhubung otomatis ke Google Sheets Anda. Kosongkan lalu simpan jika ingin kembali ke URL bawaan.
           </p>
         </div>
 
         <div class="flex flex-wrap gap-2">
-          <button type="button" id="btn-format-gsheet" class="hidden nb-btn bg-[#A7F3B5] text-[#18181B] px-3.5 py-2.5 rounded-xl text-xs font-extrabold">
+          <button type="button" id="btn-format-gsheet" class="nb-btn bg-[#A7F3B5] text-[#18181B] px-3.5 py-2.5 rounded-xl text-xs font-extrabold">
             Rapikan Kolom Sekarang
           </button>
           <button type="submit" class="flex-1 nb-btn-yellow py-2.5 rounded-xl text-sm font-extrabold">
-            Simpan &amp; Hubungkan
+            Simpan &amp; Sinkronkan
           </button>
         </div>
       </form>
@@ -1214,19 +1193,17 @@
   <script>
     /**
      * ========================================================================
-     * KONFIGURASI UTAMA BACKEND GOOGLE APPS SCRIPT
-     * Tempel URL Web App hasil deploy Code.gs di bawah ini (atau isi lewat
-     * tombol ikon Google Sheets hijau di pojok kanan atas aplikasi).
+     * KONFIGURASI UTAMA BACKEND GOOGLE APPS SCRIPT (LIVE LANGSUNG)
+     * Terhubung otomatis ke Google Sheets tanpa mode demo.
      * ========================================================================
      */
-    const GAS_WEBAPP_URL = "TEMPEL_URL_WEB_APP_GAS_DISINI";
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxTtOZjO5nda1YsIFLjZnDPjqiXEOX9T0AxxyQViVHavaZYTNwH_Ug2h1MtecdTshAa/exec";
 
     // Konstanta Aturan Bisnis (Wajib Akurat 100%)
     const DAILY_LIMIT = 80000;
     const AMRI_RATIO = 0.85;
     const AMRI_NAME = 'Amri Ganteng';
     const YANA_NAME = 'Yana Endut';
-    const DEMO_STORAGE_KEY = 'foodbudget_demo_data_v1';
     const THEME_STORAGE_KEY = 'foodbudget_theme_nb_v1';
     const CUSTOM_GAS_URL_KEY = 'foodbudget_custom_gas_url_v1';
 
@@ -1257,7 +1234,7 @@
       searchQuery: '',
       filterCategory: 'ALL',
       filterWaktu: 'ALL',
-      isDemoMode: false,
+      isConnected: false,
       isLoading: false,
       charts: {
         daily: null,
@@ -1271,19 +1248,11 @@
     // HELPER FORMATTING, URL & TANGGAL
     // ========================================================================
     function getActiveGasUrl() {
-      const codeUrl = String(GAS_WEBAPP_URL || '').trim();
-      if (codeUrl && codeUrl !== 'https://script.google.com/macros/s/AKfycbxTtOZjO5nda1YsIFLjZnDPjqiXEOX9T0AxxyQViVHavaZYTNwH_Ug2h1MtecdTshAa/exec' && codeUrl.startsWith('http')) {
-        return codeUrl;
-      }
       const savedUrl = String(localStorage.getItem(CUSTOM_GAS_URL_KEY) || '').trim();
-      if (savedUrl && savedUrl.startsWith('http')) {
+      if (savedUrl && savedUrl.startsWith('https://script.google.com/')) {
         return savedUrl;
       }
-      return '';
-    }
-
-    function isDemoConfigured() {
-      return !getActiveGasUrl();
+      return String(GAS_WEBAPP_URL || '').trim();
     }
 
     function getTodayISO() {
@@ -1574,86 +1543,10 @@
     }
 
     // ========================================================================
-    // DEMO DATA GENERATOR
-    // ========================================================================
-    function buildDefaultDemoData() {
-      const y = nowDate.getFullYear();
-      const m = nowDate.getMonth() + 1;
-      const prevDate = new Date(y, m - 2, 1);
-      const py = prevDate.getFullYear();
-      const pm = prevDate.getMonth() + 1;
-      const maxDay = Math.min(nowDate.getDate(), getDaysInMonth(y, m));
-
-      const safeDay = (d) => formatISODate(y, m, Math.min(d, getDaysInMonth(y, m)));
-      const prevDay = (d) => formatISODate(py, pm, Math.min(d, getDaysInMonth(py, pm)));
-
-      const transaksi = [
-        { ID: 'TRX-DEMO-01', Tanggal: prevDay(25), Waktu_Makan: 'Siang', Kategori: 'Makan Siang', Deskripsi: 'Ayam Bakar Madu Berdua', Nominal: 55000, Metode_Bayar: 'QRIS', Created_At: `${prevDay(25)} 12:30:00` },
-        { ID: 'TRX-DEMO-02', Tanggal: prevDay(25), Waktu_Makan: 'Malam', Kategori: 'Makan Malam', Deskripsi: 'Sate Taichan + Kopi Susu', Nominal: 65000, Metode_Bayar: 'QRIS', Created_At: `${prevDay(25)} 19:45:00` },
-        { ID: 'TRX-DEMO-03', Tanggal: prevDay(28), Waktu_Makan: 'Malam', Kategori: 'Delivery/Online', Deskripsi: 'Sushi Roll GoFood Promo', Nominal: 105000, Metode_Bayar: 'E-Wallet', Created_At: `${prevDay(28)} 20:10:00` },
-
-        { ID: 'TRX-DEMO-04', Tanggal: safeDay(1), Waktu_Makan: 'Pagi', Kategori: 'Sarapan', Deskripsi: 'Bubur Ayam + Teh Hangat', Nominal: 24000, Metode_Bayar: 'Cash', Created_At: `${safeDay(1)} 07:30:00` },
-        { ID: 'TRX-DEMO-05', Tanggal: safeDay(1), Waktu_Makan: 'Malam', Kategori: 'Makan Malam', Deskripsi: 'Nasi Goreng Kambing', Nominal: 42000, Metode_Bayar: 'QRIS', Created_At: `${safeDay(1)} 19:15:00` },
-        { ID: 'TRX-DEMO-06', Tanggal: safeDay(2), Waktu_Makan: 'Siang', Kategori: 'Makan Siang', Deskripsi: 'Warteg Bahari Komplit', Nominal: 36000, Metode_Bayar: 'Cash', Created_At: `${safeDay(2)} 12:20:00` },
-        { ID: 'TRX-DEMO-07', Tanggal: safeDay(2), Waktu_Makan: 'Sore', Kategori: 'Jajan/Kopi', Deskripsi: 'Kopi Kenangan 2 Cup', Nominal: 38000, Metode_Bayar: 'QRIS', Created_At: `${safeDay(2)} 16:10:00` },
-        { ID: 'TRX-DEMO-08', Tanggal: safeDay(4), Waktu_Makan: 'Siang', Kategori: 'Makan Siang', Deskripsi: 'Nasi Padang Rendang + Gulai', Nominal: 45000, Metode_Bayar: 'QRIS', Created_At: `${safeDay(4)} 12:45:00` },
-        { ID: 'TRX-DEMO-09', Tanggal: safeDay(4), Waktu_Makan: 'Malam', Kategori: 'Makan Malam', Deskripsi: 'Ramen & Gyoza Mall', Nominal: 65000, Metode_Bayar: 'Debit/Kredit', Created_At: `${safeDay(4)} 20:00:00` },
-        { ID: 'TRX-DEMO-10', Tanggal: safeDay(6), Waktu_Makan: 'Pagi', Kategori: 'Belanja Bahan', Deskripsi: 'Telur, Ayam Fillet, Sayur', Nominal: 62000, Metode_Bayar: 'Cash', Created_At: `${safeDay(6)} 08:15:00` },
-        { ID: 'TRX-DEMO-11', Tanggal: safeDay(8), Waktu_Makan: 'Siang', Kategori: 'Delivery/Online', Deskripsi: 'Ayam Geprek + Es Jeruk', Nominal: 48000, Metode_Bayar: 'E-Wallet', Created_At: `${safeDay(8)} 13:05:00` },
-        { ID: 'TRX-DEMO-12', Tanggal: safeDay(8), Waktu_Makan: 'Malam', Kategori: 'Makan Malam', Deskripsi: 'Seafood Kerang & Cumi', Nominal: 82000, Metode_Bayar: 'QRIS', Created_At: `${safeDay(8)} 19:50:00` },
-        { ID: 'TRX-DEMO-13', Tanggal: safeDay(Math.max(9, maxDay - 3)), Waktu_Makan: 'Siang', Kategori: 'Makan Siang', Deskripsi: 'Soto Betawi + Nasi', Nominal: 52000, Metode_Bayar: 'QRIS', Created_At: `${safeDay(Math.max(9, maxDay - 3))} 12:30:00` },
-        { ID: 'TRX-DEMO-14', Tanggal: safeDay(Math.max(10, maxDay - 2)), Waktu_Makan: 'Siang', Kategori: 'Makan Siang', Deskripsi: 'Bakso Urat + Es Teh', Nominal: 34000, Metode_Bayar: 'Cash', Created_At: `${safeDay(Math.max(10, maxDay - 2))} 13:00:00` },
-        { ID: 'TRX-DEMO-15', Tanggal: safeDay(Math.max(10, maxDay - 2)), Waktu_Makan: 'Malam', Kategori: 'Jajan/Kopi', Deskripsi: 'Martabak Manis Keju', Nominal: 35000, Metode_Bayar: 'QRIS', Created_At: `${safeDay(Math.max(10, maxDay - 2))} 20:30:00` },
-        { ID: 'TRX-DEMO-16', Tanggal: safeDay(Math.max(11, maxDay - 1)), Waktu_Makan: 'Pagi', Kategori: 'Sarapan', Deskripsi: 'Nasi Uduk + Gorengan', Nominal: 22000, Metode_Bayar: 'Cash', Created_At: `${safeDay(Math.max(11, maxDay - 1))} 07:45:00` },
-        { ID: 'TRX-DEMO-17', Tanggal: safeDay(Math.max(11, maxDay - 1)), Waktu_Makan: 'Malam', Kategori: 'Makan Malam', Deskripsi: 'Pecel Lele + Tempe Mendoan', Nominal: 44000, Metode_Bayar: 'QRIS', Created_At: `${safeDay(Math.max(11, maxDay - 1))} 19:20:00` },
-        { ID: 'TRX-DEMO-18', Tanggal: getTodayISO(), Waktu_Makan: 'Siang', Kategori: 'Makan Siang', Deskripsi: 'Mie Ayam Jamur + Pangsit', Nominal: 38000, Metode_Bayar: 'QRIS', Created_At: `${getTodayISO()} 12:15:00` }
-      ];
-
-      const pelunasan = [
-        { ID: 'PAY-DEMO-01', Tanggal: safeDay(5), Nama: AMRI_NAME, Nominal: 50000, Catatan: 'Cicil hutang bulan lalu (BCA)', Created_At: `${safeDay(5)} 10:00:00` },
-        { ID: 'PAY-DEMO-02', Tanggal: safeDay(5), Nama: YANA_NAME, Nominal: 9750, Catatan: 'Lunasin bulan lalu via GoPay', Created_At: `${safeDay(5)} 10:05:00` }
-      ];
-
-      return { transaksi, pelunasan };
-    }
-
-    function loadDemoDataFromStorage() {
-      try {
-        const raw = localStorage.getItem(DEMO_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.transaksi) && Array.isArray(parsed.pelunasan)) return parsed;
-        }
-      } catch (e) {
-        console.warn('Gagal membaca demo storage:', e);
-      }
-      const fresh = buildDefaultDemoData();
-      saveDemoDataToStorage(fresh);
-      return fresh;
-    }
-
-    function saveDemoDataToStorage(data) {
-      try {
-        localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(data));
-      } catch (e) {
-        console.warn('Gagal menyimpan demo storage:', e);
-      }
-    }
-
-    // ========================================================================
-    // API LAYER (GAS FETCH ANTI-CORS + AUTO-SAVE GOOGLE SHEETS)
+    // API LAYER (LANGSUNG TERHUBUNG KE GOOGLE SHEETS - ANTI CORS)
     // ========================================================================
     async function fetchAllData(showSkeleton = true) {
-      state.isDemoMode = isDemoConfigured();
-      updateConnectionBadge();
-
-      if (state.isDemoMode) {
-        const demo = loadDemoDataFromStorage();
-        state.transactions = demo.transaksi;
-        state.payments = demo.pelunasan;
-        renderAll();
-        return;
-      }
+      updateConnectionBadge('syncing');
 
       if (showSkeleton) setLoading(true);
       try {
@@ -1663,9 +1556,14 @@
         if (json.status !== 'success') throw new Error(json.message || 'Gagal memuat data');
         state.transactions = (json.data && json.data.transaksi) || [];
         state.payments = (json.data && json.data.pelunasan) || [];
+        state.isConnected = true;
+        updateConnectionBadge('live');
         renderAll();
       } catch (err) {
         console.error(err);
+        state.isConnected = false;
+        updateConnectionBadge('error');
+        renderAll();
         showToast('Gagal mengambil data Google Sheets: ' + err.message, 'error');
       } finally {
         setLoading(false);
@@ -1673,10 +1571,6 @@
     }
 
     async function sendPostAction(action, payloadData = {}) {
-      if (state.isDemoMode) {
-        return handleDemoAction(action, payloadData);
-      }
-
       const bodyPayload = { action, ...payloadData };
       const res = await fetch(getActiveGasUrl(), {
         method: 'POST',
@@ -1692,31 +1586,9 @@
         state.transactions = json.data.transaksi || [];
         state.payments = json.data.pelunasan || [];
       }
+      state.isConnected = true;
+      updateConnectionBadge('live');
       return json;
-    }
-
-    function handleDemoAction(action, payloadData) {
-      const nowStr = new Date().toISOString().replace('T', ' ').slice(0, 19);
-      const genId = (prefix) => `${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.floor(100 + Math.random() * 900)}`;
-
-      if (action === 'add_transaction') {
-        state.transactions.push({ ID: genId('TRX'), ...payloadData.data, Created_At: nowStr });
-      } else if (action === 'update_transaction') {
-        const idx = state.transactions.findIndex(t => t.ID === payloadData.data.ID);
-        if (idx !== -1) state.transactions[idx] = { ...state.transactions[idx], ...payloadData.data };
-      } else if (action === 'delete_transaction') {
-        state.transactions = state.transactions.filter(t => t.ID !== payloadData.id);
-      } else if (action === 'add_payment') {
-        state.payments.push({ ID: genId('PAY'), ...payloadData.data, Created_At: nowStr });
-      } else if (action === 'update_payment') {
-        const idx = state.payments.findIndex(p => p.ID === payloadData.data.ID);
-        if (idx !== -1) state.payments[idx] = { ...state.payments[idx], ...payloadData.data };
-      } else if (action === 'delete_payment') {
-        state.payments = state.payments.filter(p => p.ID !== payloadData.id);
-      }
-
-      saveDemoDataToStorage({ transaksi: state.transactions, pelunasan: state.payments });
-      return Promise.resolve({ status: 'success' });
     }
 
     function setLoading(loading) {
@@ -1726,21 +1598,21 @@
       document.getElementById('icon-refresh')?.classList.toggle('animate-spin', loading);
     }
 
-    function updateConnectionBadge() {
+    function updateConnectionBadge(status = 'live') {
       const badge = document.getElementById('connection-badge');
-      const banner = document.getElementById('demo-banner');
       const syncPill = document.getElementById('gsheet-sync-pill');
-      badge.classList.remove('hidden');
 
-      if (state.isDemoMode) {
-        badge.textContent = 'DEMO';
+      if (status === 'syncing') {
+        badge.textContent = 'SYNCING...';
         badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md border-2 border-[#18181B] bg-[#FFE156] text-[#18181B] cursor-pointer';
-        banner.classList.remove('hidden');
-        if (syncPill) syncPill.textContent = 'Mode Demo (Lokal)';
+        if (syncPill) syncPill.textContent = 'Menyinkronkan Google Sheets...';
+      } else if (status === 'error') {
+        badge.textContent = 'RECONNECT';
+        badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md border-2 border-[#18181B] bg-[#FFB3C6] text-[#18181B] cursor-pointer';
+        if (syncPill) syncPill.textContent = 'Gagal koneksi — Klik Refresh';
       } else {
         badge.textContent = 'GSHEET LIVE';
         badge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-md border-2 border-[#18181B] bg-[#A7F3B5] text-[#18181B] cursor-pointer';
-        banner.classList.add('hidden');
         if (syncPill) syncPill.textContent = 'Auto-Save Google Sheets Aktif';
       }
     }
@@ -2648,7 +2520,6 @@
 
     function openGsheetModal() {
       document.getElementById('gsheet-url-input').value = getActiveGasUrl();
-      document.getElementById('btn-format-gsheet').classList.toggle('hidden', isDemoConfigured());
       document.getElementById('modal-gsheet').classList.add('open');
       lucide.createIcons();
     }
@@ -2900,7 +2771,6 @@
 
       document.getElementById('btn-open-gsheet-modal').addEventListener('click', openGsheetModal);
       document.getElementById('connection-badge').addEventListener('click', openGsheetModal);
-      document.getElementById('btn-banner-connect').addEventListener('click', openGsheetModal);
       document.getElementById('btn-close-modal-gsheet').addEventListener('click', closeGsheetModal);
       document.getElementById('modal-gsheet').addEventListener('click', (e) => {
         if (e.target.id === 'modal-gsheet') closeGsheetModal();
@@ -2913,12 +2783,12 @@
           showToast('URL harus diawali https://script.google.com/...', 'error');
           return;
         }
-        if (url) {
+        if (url && url !== GAS_WEBAPP_URL) {
           localStorage.setItem(CUSTOM_GAS_URL_KEY, url);
-          showToast('URL Google Sheets disimpan! Menyinkronkan...', 'success');
+          showToast('URL Google Sheets diperbarui! Menyinkronkan...', 'success');
         } else {
           localStorage.removeItem(CUSTOM_GAS_URL_KEY);
-          showToast('Beralih ke Mode Demo Lokal.', 'info');
+          showToast('Menggunakan URL Google Sheets bawaan. Menyinkronkan...', 'info');
         }
         closeGsheetModal();
         await fetchAllData(true);
@@ -2938,15 +2808,6 @@
           btn.disabled = false;
           btn.textContent = 'Rapikan Kolom Sekarang';
         }
-      });
-
-      document.getElementById('btn-reset-demo').addEventListener('click', () => {
-        const fresh = buildDefaultDemoData();
-        saveDemoDataToStorage(fresh);
-        state.transactions = fresh.transaksi;
-        state.payments = fresh.pelunasan;
-        renderAll();
-        showToast('Data demo berhasil direset.', 'info');
       });
 
       document.querySelectorAll('.btn-debt-scope').forEach(btn => {
@@ -3064,10 +2925,10 @@
         try {
           if (id) {
             await sendPostAction('update_transaction', { data: { ID: id, ...payload } });
-            showToast(state.isDemoMode ? 'Perubahan transaksi disimpan (Demo).' : 'Perubahan otomatis tersimpan & dirapikan di GSheet!', 'success');
+            showToast('Perubahan otomatis tersimpan & dirapikan di Google Sheets!', 'success');
           } else {
             await sendPostAction('add_transaction', { data: payload });
-            showToast(state.isDemoMode ? 'Transaksi dicatat (Demo).' : 'Transaksi otomatis tersimpan & dirapikan di GSheet!', 'success');
+            showToast('Transaksi otomatis tersimpan & dirapikan di Google Sheets!', 'success');
           }
           const [ty, tm] = payload.Tanggal.split('-').map(Number);
           if (ty && tm && (ty !== state.selectedYear || tm !== state.selectedMonth)) {
