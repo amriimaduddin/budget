@@ -336,6 +336,10 @@
               <i data-lucide="plus" class="w-4 h-4 stroke-[2.8]"></i>
               Catat Makan
             </button>
+            <button id="btn-hero-saldo" class="nb-btn bg-[#A7F3B5] text-[#18181B] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">
+              <i data-lucide="wallet" class="w-4 h-4 stroke-[2.4]"></i>
+              Atur Saldo
+            </button>
             <button id="btn-hero-pay" class="nb-btn bg-white dark:bg-zinc-800 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold">
               Bayar Hutang
               <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
@@ -394,30 +398,30 @@
                   <h2 class="font-display text-2xl sm:text-3xl font-extrabold leading-tight mt-0.5">
                     Halo,<br class="sm:hidden" /> Amri &amp; Yana!
                   </h2>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold text-zinc-500 dark:text-zinc-400 tabular-nums">
+                    <span>Saldo Bln Ini: <strong id="kpi-monthly-saldo-val" class="text-zinc-900 dark:text-white">Belum diatur</strong></span>
+                    <button type="button" id="btn-edit-saldo-inline" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#FFE156] text-[#18181B] border border-[#18181B] text-[10px] font-extrabold hover:brightness-95 transition">
+                      <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
+                      Atur
+                    </button>
+                  </div>
                   <p class="text-[11px] font-bold text-zinc-500 dark:text-zinc-400 mt-1 tabular-nums">
-                    Target: <span id="kpi-monthly-target" class="text-zinc-900 dark:text-white">Rp 0</span> (<span id="kpi-days-in-month">30</span> hr) &bull; Kotor: <span id="kpi-gross-total" class="text-zinc-900 dark:text-white">Rp 0</span>
+                    Terpakai (Capped): <span id="kpi-capped-used" class="text-zinc-900 dark:text-white">Rp 0</span> / <span id="kpi-monthly-target" class="text-zinc-900 dark:text-white">Rp 0</span> (<span id="kpi-days-in-month">30</span> hr) &bull; Kotor: <span id="kpi-gross-total" class="text-zinc-900 dark:text-white">Rp 0</span>
                   </p>
                 </div>
 
-                <!-- Tilted Yellow Pill: Budget Terpakai (Capped) -->
-                <div class="nb-tilt-yellow rounded-2xl px-4 py-3 text-right min-w-[185px]">
-                  <p class="text-[10px] font-extrabold tracking-widest uppercase">BUDGET TERPAKAI</p>
-                  <p id="kpi-capped-used" class="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-0.5">Rp 0</p>
-                </div>
+                <!-- Tilted Yellow Pill: SISA SALDO BULAN INI (Reset tiap bulan, klik untuk atur) -->
+                <button type="button" id="btn-open-saldo-card" title="Klik untuk isi / edit saldo bulan ini" class="nb-tilt-yellow rounded-2xl px-4 py-3 text-right min-w-[195px] cursor-pointer hover:brightness-95 transition">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <p class="text-[10px] font-extrabold tracking-widest uppercase">SISA SALDO</p>
+                    <i data-lucide="pencil" class="w-3 h-3"></i>
+                  </div>
+                  <p id="kpi-sisa-saldo" class="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-0.5">Rp 0</p>
+                  <p id="kpi-saldo-sub" class="text-[10px] font-bold opacity-80 mt-0.5">Reset tiap bulan &bull; Klik atur</p>
+                </button>
               </div>
 
-              <!-- Capped Budget Progress Bar -->
-              <div class="w-full h-3.5 rounded-full bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 overflow-hidden p-0.5">
-                <div id="kpi-capped-bar" class="h-full rounded-full bg-[#7EE081] border-r-2 border-[#18181B] transition-all duration-500" style="width: 0%"></div>
-              </div>
-
-              <!-- 3 Pastel Square Cards (IDENTICAL TO PEMASUKAN / PENGELUARAN / TABUNGAN!) -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <!-- Card 1 (Mint Green): HARI INI -->
-                <div class="nb-tile bg-[#A7F3B5] rounded-2xl p-3.5 relative flex flex-col justify-between min-h-[112px]">
-                  <div class="flex items-start justify-between gap-2">
-                    <div>
-                      <p class="text-[10px] font-extrabold tracking-widest uppercase">HARI INI</p>
+              <!-- Capped Budget / Saldo Progress Bar -->
                       <span id="kpi-today-badge" class="inline-block mt-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-white border border-[#18181B]">Aman</span>
                     </div>
                     <span class="w-7 h-7 rounded-full bg-white border-2 border-[#18181B] flex items-center justify-center shrink-0">
@@ -1123,6 +1127,88 @@
   </div>
 
   <!-- ========================================================================
+       MODAL 2B: ATUR / EDIT SALDO BULANAN (RESET OTOMATIS TIAP BULAN)
+  ======================================================================== -->
+  <div id="modal-saldo" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="modal-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl nb-card overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-[#FFE156] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="font-display text-base font-extrabold">Atur Saldo Bulanan</h3>
+            <span id="modal-saldo-month-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#18181B] text-[#FFE156]">Des 2026</span>
+          </div>
+          <p class="text-xs font-bold opacity-80">Saldo unik per bulan &bull; Tidak terbawa ke bulan depan</p>
+        </div>
+        <button id="btn-close-modal-saldo" class="w-8 h-8 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-saldo" class="p-5 space-y-4 overflow-y-auto">
+        <div class="rounded-2xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-300 p-3 text-xs font-semibold leading-relaxed">
+          Sisa saldo pada bulan <strong id="saldo-info-month">ini</strong> <strong>tidak akan terbawa</strong> ke bulan berikutnya. Setiap masuk bulan baru, saldo otomatis reset Rp 0 hingga Anda mengisinya kembali.
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="saldo-nominal" class="text-xs font-extrabold">Saldo Awal Bulan Ini (Rp)</label>
+            <button type="button" id="btn-saldo-fill-target" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#A7F3B5] text-[#18181B] border border-[#18181B] hover:brightness-95 transition">
+              Isi Target 80rb/hr
+            </button>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-extrabold text-zinc-500">Rp</span>
+            <input id="saldo-nominal" type="text" inputmode="numeric" required placeholder="0" class="nb-input w-full pl-11 pr-4 py-3 rounded-xl text-lg font-extrabold tabular-nums" />
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" data-saldo-preset="2000000" class="btn-saldo-preset text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-[#FFF8E7] text-[#18181B] border border-[#18181B] hover:bg-[#FFE156] transition">2 jt</button>
+            <button type="button" data-saldo-preset="2400000" class="btn-saldo-preset text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-[#FFF8E7] text-[#18181B] border border-[#18181B] hover:bg-[#FFE156] transition">2,4 jt</button>
+            <button type="button" data-saldo-preset="2500000" class="btn-saldo-preset text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-[#FFF8E7] text-[#18181B] border border-[#18181B] hover:bg-[#FFE156] transition">2,5 jt</button>
+            <button type="button" data-saldo-preset="3000000" class="btn-saldo-preset text-[10px] font-extrabold px-2.5 py-1 rounded-lg bg-[#FFF8E7] text-[#18181B] border border-[#18181B] hover:bg-[#FFE156] transition">3 jt</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="saldo-catatan" class="block text-xs font-extrabold mb-1.5">Catatan Saldo (Opsional)</label>
+          <input id="saldo-catatan" type="text" placeholder="Contoh: Budget makan gajian Desember" class="nb-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold" />
+        </div>
+
+        <!-- Live Preview Perhitungan Sisa Saldo -->
+        <div id="saldo-preview-box" class="rounded-2xl p-3.5 border-2 border-[#18181B] bg-[#A7F3B5] text-[#18181B] space-y-1.5 text-xs font-bold tabular-nums">
+          <div class="flex justify-between">
+            <span>Saldo Awal Bulan Ini:</span>
+            <span id="saldo-prev-awal" class="font-extrabold">Rp 0</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Biaya Makan Terpakai (Capped):</span>
+            <span id="saldo-prev-used" class="font-extrabold">- Rp 0</span>
+          </div>
+          <div class="pt-1.5 border-t-2 border-[#18181B]/25 flex justify-between text-sm font-extrabold">
+            <span>Sisa Saldo Bulan Ini:</span>
+            <span id="saldo-prev-sisa">Rp 0</span>
+          </div>
+          <p id="saldo-prev-note" class="text-[10px] font-bold opacity-80 pt-0.5">
+            Belanja kotor: Rp 0 &bull; Overbudget split: Rp 0
+          </p>
+        </div>
+
+        <div class="pt-1 flex items-center gap-2.5">
+          <button type="button" id="btn-reset-saldo-modal" class="hidden nb-btn bg-[#FFB3C6] text-[#18181B] px-3.5 py-3 rounded-xl text-xs font-extrabold" title="Reset Saldo Bulan Ini ke Rp 0">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="btn-cancel-saldo" class="flex-1 nb-btn bg-white dark:bg-zinc-800 py-3 rounded-xl text-sm font-extrabold">
+            Batal
+          </button>
+          <button type="submit" id="btn-submit-saldo" class="flex-[2] nb-btn-yellow py-3 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan Saldo</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        MODAL 3: KONEKSI GOOGLE SHEETS (AUTO-SAVE & RAPPIKAN KOLOM)
   ======================================================================== -->
   <div id="modal-gsheet" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
@@ -1130,7 +1216,7 @@
       <div class="px-5 py-4 bg-[#A8D5FF] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between">
         <div>
           <h3 class="font-display text-base font-extrabold">Koneksi Google Sheets</h3>
-          <p class="text-xs font-bold opacity-80">Otomatis simpan data &amp; rapikan 4 tab GSheet</p>
+          <p class="text-xs font-bold opacity-80">Otomatis simpan data &amp; rapikan 5 tab GSheet</p>
         </div>
         <button id="btn-close-modal-gsheet" class="w-8 h-8 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1142,6 +1228,7 @@
           <p class="font-extrabold">Tab yang otomatis dibuat &amp; dirapikan di GSheet:</p>
           <p>&bull; <strong>Transaksi</strong> (Format Rupiah, zebra striping, urut tanggal)</p>
           <p>&bull; <strong>Pelunasan</strong> (Riwayat bayar hutang rapi)</p>
+          <p>&bull; <strong>Saldo_Bulanan</strong> (Saldo awal tiap bulan, reset otomatis tiap bulan)</p>
           <p>&bull; <strong>Rekap_Harian</strong> (Agregasi per hari + total all-time)</p>
           <p>&bull; <strong>Ringkasan_Hutang</strong> (Saldo aktif Amri 85% &amp; Yana 15%)</p>
         </div>
@@ -1226,6 +1313,7 @@
     const state = {
       transactions: [],
       payments: [],
+      monthlySaldos: [],
       selectedYear: nowDate.getFullYear(),
       selectedMonth: nowDate.getMonth() + 1,
       selectedDate: null,
@@ -1499,10 +1587,21 @@
         }
       }
 
+      // Saldo Bulanan: khusus bulan aktif (YYYY-MM), tidak pernah membawa sisa bulan sebelumnya
+      const saldoRecord = state.monthlySaldos.find(s => String(s.Bulan || '').trim() === monthPrefix) || null;
+      const monthlySaldo = saldoRecord ? Math.max(0, Math.round(Number(saldoRecord.Saldo) || 0)) : 0;
+      const hasMonthlySaldo = Boolean(saldoRecord && monthlySaldo > 0);
+      const monthlySaldoNote = saldoRecord ? (saldoRecord.Catatan || '') : '';
+      const sisaSaldo = hasMonthlySaldo ? (monthlySaldo - monthCappedUsed) : 0;
+
       return {
         monthPrefix,
         daysInMonth,
         monthlyTarget,
+        monthlySaldo,
+        hasMonthlySaldo,
+        monthlySaldoNote,
+        sisaSaldo,
         allDailyMap,
         monthDailyList,
         monthTransactions,
@@ -1556,6 +1655,7 @@
         if (json.status !== 'success') throw new Error(json.message || 'Gagal memuat data');
         state.transactions = (json.data && json.data.transaksi) || [];
         state.payments = (json.data && json.data.pelunasan) || [];
+        state.monthlySaldos = (json.data && json.data.saldo_bulanan) || [];
         state.isConnected = true;
         updateConnectionBadge('live');
         renderAll();
@@ -1585,6 +1685,9 @@
       if (json.data) {
         state.transactions = json.data.transaksi || [];
         state.payments = json.data.pelunasan || [];
+        if (Array.isArray(json.data.saldo_bulanan)) {
+          state.monthlySaldos = json.data.saldo_bulanan;
+        }
       }
       state.isConnected = true;
       updateConnectionBadge('live');
@@ -1645,13 +1748,40 @@
     }
 
     function renderKPIs(a) {
-      const cappedPct = a.monthlyTarget > 0 ? Math.min(100, Math.round((a.monthCappedUsed / a.monthlyTarget) * 100)) : 0;
+      const baseDenominator = a.hasMonthlySaldo ? a.monthlySaldo : a.monthlyTarget;
+      const cappedPct = baseDenominator > 0 ? Math.min(100, Math.round((a.monthCappedUsed / baseDenominator) * 100)) : 0;
+
       document.getElementById('kpi-capped-used').textContent = formatRupiah(a.monthCappedUsed);
       document.getElementById('kpi-monthly-target').textContent = formatRupiah(a.monthlyTarget);
       document.getElementById('kpi-days-in-month').textContent = a.daysInMonth;
       document.getElementById('kpi-capped-pct').textContent = `${cappedPct}%`;
       document.getElementById('kpi-capped-bar').style.width = `${cappedPct}%`;
       document.getElementById('kpi-gross-total').textContent = formatRupiah(a.monthGrossTotal);
+
+      // Saldo Bulanan & Sisa Saldo (Reset Tiap Bulan)
+      const saldoValEl = document.getElementById('kpi-monthly-saldo-val');
+      const sisaSaldoEl = document.getElementById('kpi-sisa-saldo');
+      const saldoSubEl = document.getElementById('kpi-saldo-sub');
+      const saldoCardBtn = document.getElementById('btn-open-saldo-card');
+
+      if (a.hasMonthlySaldo) {
+        saldoValEl.textContent = formatRupiah(a.monthlySaldo);
+        sisaSaldoEl.textContent = formatRupiah(a.sisaSaldo);
+        if (a.sisaSaldo < 0) {
+          saldoCardBtn.style.backgroundColor = '#FFB3C6';
+          saldoSubEl.textContent = `Minus dari saldo • Reset bln depan`;
+        } else {
+          saldoCardBtn.style.backgroundColor = '#FFE156';
+          saldoSubEl.textContent = a.monthlySaldoNote
+            ? a.monthlySaldoNote
+            : `Reset bln depan • Tidak terbawa`;
+        }
+      } else {
+        saldoValEl.textContent = 'Belum diatur (Rp 0)';
+        sisaSaldoEl.textContent = 'Rp 0';
+        saldoCardBtn.style.backgroundColor = '#FFE156';
+        saldoSubEl.textContent = 'Saldo bulan baru • Klik untuk isi';
+      }
 
       // Card 1: Status Hari Ini
       const t = a.todayDayObj;
@@ -2518,6 +2648,51 @@
       document.getElementById('modal-payment').classList.remove('open');
     }
 
+    function openSaldoModal() {
+      if (!lastAnalytics) return;
+      const modal = document.getElementById('modal-saldo');
+      const monthLabel = `${MONTH_NAMES[state.selectedMonth - 1]} ${state.selectedYear}`;
+      const shortMonthLabel = `${MONTH_NAMES[state.selectedMonth - 1].slice(0, 3)} ${state.selectedYear}`;
+
+      document.getElementById('modal-saldo-month-badge').textContent = shortMonthLabel;
+      document.getElementById('saldo-info-month').textContent = monthLabel;
+      document.getElementById('btn-saldo-fill-target').textContent = `Target 80rb/hr (${formatShortRupiah(lastAnalytics.monthlyTarget)})`;
+      document.getElementById('saldo-nominal').value = lastAnalytics.hasMonthlySaldo
+        ? formatRupiahInputString(lastAnalytics.monthlySaldo)
+        : '';
+      document.getElementById('saldo-catatan').value = lastAnalytics.monthlySaldoNote || '';
+      document.getElementById('btn-reset-saldo-modal').classList.toggle('hidden', !lastAnalytics.hasMonthlySaldo);
+
+      updateSaldoLivePreview();
+      modal.classList.add('open');
+      lucide.createIcons();
+      setTimeout(() => document.getElementById('saldo-nominal').focus(), 180);
+    }
+
+    function updateSaldoLivePreview() {
+      if (!lastAnalytics) return;
+      const inputSaldo = parseRupiahInput(document.getElementById('saldo-nominal').value);
+      const usedCapped = lastAnalytics.monthCappedUsed;
+      const sisa = inputSaldo - usedCapped;
+      const previewBox = document.getElementById('saldo-preview-box');
+
+      document.getElementById('saldo-prev-awal').textContent = formatRupiah(inputSaldo);
+      document.getElementById('saldo-prev-used').textContent = `- ${formatRupiah(usedCapped)}`;
+      document.getElementById('saldo-prev-sisa').textContent = formatRupiah(sisa);
+      document.getElementById('saldo-prev-note').textContent =
+        `Belanja kotor: ${formatRupiah(lastAnalytics.monthGrossTotal)} • Overbudget split: ${formatRupiah(lastAnalytics.monthOverbudget)}`;
+
+      if (inputSaldo > 0 && sisa < 0) {
+        previewBox.className = 'rounded-2xl p-3.5 border-2 border-[#18181B] bg-[#FFB3C6] text-[#18181B] space-y-1.5 text-xs font-bold tabular-nums';
+      } else {
+        previewBox.className = 'rounded-2xl p-3.5 border-2 border-[#18181B] bg-[#A7F3B5] text-[#18181B] space-y-1.5 text-xs font-bold tabular-nums';
+      }
+    }
+
+    function closeSaldoModal() {
+      document.getElementById('modal-saldo').classList.remove('open');
+    }
+
     function openGsheetModal() {
       document.getElementById('gsheet-url-input').value = getActiveGasUrl();
       document.getElementById('modal-gsheet').classList.add('open');
@@ -2552,6 +2727,8 @@
       const text = [
         `🍽️ *REKAP BUDGET MAKAN — ${bulanLabel.toUpperCase()}*`,
         `Limit Harian: Rp 80.000 | Target: ${formatRupiah(a.monthlyTarget)}`,
+        a.hasMonthlySaldo ? `💰 *Saldo Bulan Ini:* ${formatRupiah(a.monthlySaldo)}` : `💰 *Saldo Bulan Ini:* Belum diatur`,
+        a.hasMonthlySaldo ? `💵 *Sisa Saldo Bulan Ini:* ${formatRupiah(a.sisaSaldo)} _(reset tiap bulan)_` : '',
         `──────────────────────`,
         `✅ *Makan Utama (Capped):* ${formatRupiah(a.monthCappedUsed)} (${pct}%)`,
         `💳 *Total Belanja Kotor:* ${formatRupiah(a.monthGrossTotal)}`,
@@ -2854,9 +3031,92 @@
       document.getElementById('btn-open-add-desktop').addEventListener('click', () => openTransactionModal());
       document.getElementById('btn-open-add-mobile').addEventListener('click', () => openTransactionModal());
       document.getElementById('btn-hero-add').addEventListener('click', () => openTransactionModal());
+      document.getElementById('btn-hero-saldo').addEventListener('click', openSaldoModal);
+      document.getElementById('btn-open-saldo-card').addEventListener('click', openSaldoModal);
+      document.getElementById('btn-edit-saldo-inline').addEventListener('click', openSaldoModal);
       document.getElementById('btn-hero-pay').addEventListener('click', () => openPaymentModal(AMRI_NAME));
       document.getElementById('btn-add-for-date').addEventListener('click', (e) => {
         openTransactionModal(null, e.currentTarget.getAttribute('data-target-date'));
+      });
+
+      // Saldo Modal Events
+      document.getElementById('btn-close-modal-saldo').addEventListener('click', closeSaldoModal);
+      document.getElementById('btn-cancel-saldo').addEventListener('click', closeSaldoModal);
+      document.getElementById('modal-saldo').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-saldo') closeSaldoModal();
+      });
+
+      const saldoNominalEl = document.getElementById('saldo-nominal');
+      saldoNominalEl.addEventListener('input', (e) => {
+        e.target.value = formatRupiahInputString(e.target.value);
+        updateSaldoLivePreview();
+      });
+
+      document.getElementById('btn-saldo-fill-target').addEventListener('click', () => {
+        if (!lastAnalytics) return;
+        saldoNominalEl.value = formatRupiahInputString(lastAnalytics.monthlyTarget);
+        updateSaldoLivePreview();
+      });
+
+      document.querySelectorAll('.btn-saldo-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          saldoNominalEl.value = formatRupiahInputString(btn.getAttribute('data-saldo-preset'));
+          updateSaldoLivePreview();
+        });
+      });
+
+      document.getElementById('btn-reset-saldo-modal').addEventListener('click', () => {
+        if (!lastAnalytics) return;
+        const bulanKey = lastAnalytics.monthPrefix;
+        const bulanText = `${MONTH_NAMES[state.selectedMonth - 1]} ${state.selectedYear}`;
+        closeSaldoModal();
+        openConfirmModal(
+          `Reset Saldo ${bulanText}?`,
+          'Saldo awal bulan ini akan direset ke Rp 0 di Google Sheets.',
+          async () => {
+            await sendPostAction('delete_monthly_saldo', { bulan: bulanKey });
+            showToast(`Saldo ${bulanText} berhasil direset ke Rp 0.`, 'success');
+            renderAll();
+          }
+        );
+      });
+
+      document.getElementById('form-saldo').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!lastAnalytics) return;
+        const submitBtn = document.getElementById('btn-submit-saldo');
+        const saldoVal = parseRupiahInput(saldoNominalEl.value);
+        const catatanVal = document.getElementById('saldo-catatan').value.trim();
+
+        if (saldoVal <= 0) {
+          showToast('Masukkan nominal saldo lebih dari Rp 0 (atau klik tombol reset).', 'error');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-70');
+        try {
+          await sendPostAction('set_monthly_saldo', {
+            data: {
+              Bulan: lastAnalytics.monthPrefix,
+              Saldo: saldoVal,
+              Catatan: catatanVal
+            }
+          });
+          showToast(`Saldo ${MONTH_NAMES[state.selectedMonth - 1]} ${state.selectedYear} (${formatRupiah(saldoVal)}) tersimpan di Google Sheets!`, 'success');
+          closeSaldoModal();
+          renderAll();
+        } catch (err) {
+          const msg = String(err.message || '');
+          if (msg.includes('set_monthly_saldo')) {
+            showToast('Update & re-deploy Code.gs (New version) terlebih dahulu agar tab Saldo_Bulanan aktif.', 'error');
+          } else {
+            showToast('Gagal menyimpan saldo bulanan: ' + msg, 'error');
+          }
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-70');
+        }
       });
 
       // Close Transaction Modal
