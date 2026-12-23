@@ -1413,7 +1413,7 @@
         </button>
       </div>
 
-      <form id="form-kuliner" class="p-5 space-y-3.5 overflow-y-auto">
+      <form id="form-kuliner" novalidate class="p-5 space-y-3.5 overflow-y-auto">
         <input type="hidden" id="kuliner-id" />
 
         <div>
@@ -1484,7 +1484,18 @@
 
         <div>
           <label for="kuliner-maps" class="block text-xs font-extrabold mb-1.5">Link Google Maps (Opsional)</label>
-          <input id="kuliner-maps" type="url" placeholder="https://maps.app.goo.gl/... (kosongkan = cari otomatis di Maps)" class="nb-input w-full px-3.5 py-2 rounded-xl text-xs font-mono font-semibold" />
+          <input id="kuliner-maps" type="text" inputmode="url" placeholder="https://maps.app.goo.gl/... (kosongkan = cari otomatis di Maps)" class="nb-input w-full px-3.5 py-2 rounded-xl text-xs font-mono font-semibold" />
+        </div>
+
+        <!-- Inline Error Alert + Opsi Simpan Sementara Jika Koneksi GAS Gagal -->
+        <div id="kuliner-form-error" class="hidden rounded-2xl bg-[#FFB3C6] text-[#18181B] border-2 border-[#18181B] p-3 space-y-2 text-xs">
+          <div class="flex items-start gap-2 font-bold leading-snug">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <span id="kuliner-form-error-text">Gagal menyimpan ke Google Sheets.</span>
+          </div>
+          <button type="button" id="btn-save-kuliner-local" class="hidden nb-btn bg-white text-[#18181B] w-full py-2 rounded-xl text-xs font-extrabold">
+            Simpan Sementara di HP / Browser Ini
+          </button>
         </div>
 
         <div class="pt-1 flex items-center gap-2.5">
@@ -1494,8 +1505,11 @@
           <button type="button" id="btn-cancel-kuliner" class="flex-1 nb-btn bg-white dark:bg-zinc-800 py-3 rounded-xl text-sm font-extrabold">
             Batal
           </button>
-          <button type="submit" id="btn-submit-kuliner" class="flex-[2] nb-btn-yellow py-3 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2">
-            <i data-lucide="save" class="w-4 h-4"></i>
+          <button type="submit" id="btn-submit-kuliner" class="flex-[2] nb-btn-yellow py-3 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2 disabled:opacity-65 disabled:cursor-wait">
+            <span id="btn-submit-kuliner-icon-wrap" class="inline-flex">
+              <i data-lucide="save" class="w-4 h-4"></i>
+            </span>
+            <span id="btn-submit-kuliner-spinner" class="hidden w-4 h-4 border-2 border-[#18181B] border-t-transparent rounded-full animate-spin"></span>
             <span id="btn-submit-kuliner-text">Simpan Tempat</span>
           </button>
         </div>
@@ -2393,6 +2407,16 @@
       }
     }
 
+    function parseGasResponseText(rawText) {
+      let json = null;
+      try {
+        json = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error('Server Google Apps Script mengirim error HTML (bukan JSON). Pastikan Code.gs sudah bebas error & di-deploy sebagai New version.');
+      }
+      return json;
+    }
+
     async function fetchAllData(notifySuccess = false) {
       const url = getActiveGasUrl();
       if (!url) {
@@ -2401,18 +2425,24 @@
       }
 
       setLoading(true);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
+
       try {
         const sep = url.includes('?') ? '&' : '?';
         const response = await fetch(`${url}${sep}_t=${Date.now()}`, {
           method: 'GET',
-          cache: 'no-store'
+          cache: 'no-store',
+          redirect: 'follow',
+          signal: controller.signal
         });
 
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);
         }
 
-        const json = await response.json();
+        const rawText = await response.text();
+        const json = parseGasResponseText(rawText);
         if (json.status !== 'success') {
           throw new Error(json.message || 'Gagal memuat data dari Google Sheets');
         }
@@ -2427,10 +2457,14 @@
         }
       } catch (err) {
         console.error('Fetch GAS error:', err);
+        const msg = err.name === 'AbortError'
+          ? 'Waktu koneksi habis (timeout). Cek internet atau deploy ulang Code.gs.'
+          : err.message;
         updateConnectionUI(false, 'Koneksi terganggu • Klik Refresh');
         renderAll();
-        showToast(`Gagal koneksi Google Sheets: ${err.message}`, 'error');
+        showToast(`Gagal koneksi Google Sheets: ${msg}`, 'error');
       } finally {
+        clearTimeout(timeoutId);
         setLoading(false);
       }
     }
@@ -2438,8 +2472,7 @@
     async function postToGas(action, payloadObj = {}) {
       const url = getActiveGasUrl();
       if (!url) {
-        showToast('URL Google Apps Script belum diatur.', 'error');
-        return null;
+        throw new Error('URL Google Apps Script belum diatur.');
       }
 
       const body = JSON.stringify({
@@ -2447,30 +2480,45 @@
         ...payloadObj
       });
 
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain;charset=utf-8'
-        },
-        body
-      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 25000);
 
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+      try {
+        const response = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body,
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} dari Google Apps Script.`);
+        }
+
+        const rawText = await response.text();
+        const json = parseGasResponseText(rawText);
+        if (json.status !== 'success') {
+          throw new Error(json.message || 'Operasi gagal diproses di Google Sheets.');
+        }
+
+        if (json.data) {
+          applyFreshDataFromServer(json.data);
+        }
+
+        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        updateConnectionUI(true, `Tersimpan ${nowStr}`);
+        return json;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Koneksi ke Google Sheets timeout (>25 detik). Coba tekan Simpan lagi atau pastikan Code.gs versi terbaru sudah di-deploy.');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
       }
-
-      const json = await response.json();
-      if (json.status !== 'success') {
-        throw new Error(json.message || 'Operasi gagal diproses di Google Sheets.');
-      }
-
-      if (json.data) {
-        applyFreshDataFromServer(json.data);
-      }
-
-      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-      updateConnectionUI(true, `Tersimpan ${nowStr}`);
-      return json;
     }
 
     // ========================================================================
@@ -3876,64 +3924,92 @@
         noteEl.textContent = `Catatan: "${item.Catatan}"`;
         noteEl.classList.remove('hidden');
       } else {
-        noteEl.textContent = 'Belum ada catatan khusus — cocok langsung gas coba!';
-        noteEl.classList.remove('hidden');
+        noteEl.textContent = '';
+        noteEl.classList.add('hidden');
       }
 
-      const mapsLink = document.getElementById('btn-winner-maps');
-      if (mapsLink) mapsLink.href = getMapsHref(item);
+      const mapsBtn = document.getElementById('btn-winner-maps');
+      if (mapsBtn) mapsBtn.href = getMapsHref(item);
 
       card.classList.remove('hidden');
       if (window.lucide) lucide.createIcons({ nodes: [card] });
     }
 
-    function setKulinerRatingUI(val) {
-      const num = parseFloat(val) || 0;
-      document.getElementById('kuliner-rating').value = String(num);
-      const label = document.getElementById('kuliner-rating-label');
-      if (label) {
-        label.textContent = num > 0 ? `★ ${num} / 5` : 'Belum dirating';
+    function setKulinerRatingUI(ratingVal) {
+      const r = Math.max(0, Math.min(5, parseFloat(ratingVal) || 0));
+      const inputEl = document.getElementById('kuliner-rating');
+      const labelEl = document.getElementById('kuliner-rating-label');
+      if (inputEl) inputEl.value = String(r);
+      if (labelEl) {
+        labelEl.textContent = r > 0 ? `★ ${r.toFixed(1).replace('.0', '')} / 5` : 'Belum dirating';
       }
+
       document.querySelectorAll('.btn-rate-pick').forEach(btn => {
-        const isActive = parseFloat(btn.dataset.rate) === num;
-        btn.className = isActive
-          ? 'btn-rate-pick nb-btn bg-[#FFE156] text-[#18181B] py-2 rounded-xl text-xs font-extrabold'
-          : 'btn-rate-pick nb-btn bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 py-2 rounded-xl text-xs font-extrabold';
+        const btnRate = parseFloat(btn.dataset.rate) || 0;
+        const active = Math.abs(btnRate - r) < 0.01;
+        btn.className = `btn-rate-pick nb-btn py-2 rounded-xl text-xs font-extrabold ${
+          active ? 'bg-[#FFE156] text-[#18181B]' : 'bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100'
+        }`;
       });
     }
 
-    function switchKulinerRadarTab(tabName) {
-      state.kulinerModalTab = tabName === 'catalog' ? 'catalog' : 'wheel';
-      const wheelPanel = document.getElementById('kr-panel-wheel');
-      const catalogPanel = document.getElementById('kr-panel-catalog');
+    let pendingLocalKuliner = null;
 
-      if (wheelPanel && catalogPanel) {
-        if (state.kulinerModalTab === 'wheel') {
-          wheelPanel.classList.remove('hidden');
-          catalogPanel.classList.add('hidden', 'lg:block');
-          requestAnimationFrame(() => drawSpinWheel(getFilteredWheelPool(), state.wheelRotation));
+    function setKulinerSubmitLoading(isLoading, isEdit) {
+      const btn = document.getElementById('btn-submit-kuliner');
+      const txt = document.getElementById('btn-submit-kuliner-text');
+      const iconWrap = document.getElementById('btn-submit-kuliner-icon-wrap');
+      const spinner = document.getElementById('btn-submit-kuliner-spinner');
+
+      if (btn) btn.disabled = isLoading;
+      if (txt) {
+        txt.textContent = isLoading
+          ? 'Menyimpan...'
+          : (isEdit ? 'Simpan Perubahan' : 'Simpan Tempat');
+      }
+      if (iconWrap) iconWrap.classList.toggle('hidden', isLoading);
+      if (spinner) spinner.classList.toggle('hidden', !isLoading);
+    }
+
+    function hideKulinerFormError() {
+      pendingLocalKuliner = null;
+      document.getElementById('kuliner-form-error')?.classList.add('hidden');
+      document.getElementById('btn-save-kuliner-local')?.classList.add('hidden');
+    }
+
+    function showKulinerFormError(message, payload = null, isEdit = false) {
+      const box = document.getElementById('kuliner-form-error');
+      const textEl = document.getElementById('kuliner-form-error-text');
+      const localBtn = document.getElementById('btn-save-kuliner-local');
+
+      if (textEl) textEl.textContent = message;
+      if (box) box.classList.remove('hidden');
+      if (localBtn) {
+        if (payload) {
+          pendingLocalKuliner = { payload, isEdit };
+          localBtn.classList.remove('hidden');
         } else {
-          wheelPanel.classList.add('hidden', 'lg:block');
-          catalogPanel.classList.remove('hidden');
+          pendingLocalKuliner = null;
+          localBtn.classList.add('hidden');
         }
       }
-
-      document.querySelectorAll('.btn-kr-tab').forEach(btn => {
-        const isActive = btn.dataset.krtab === state.kulinerModalTab;
-        btn.className = isActive
-          ? 'btn-kr-tab py-2 rounded-lg bg-[#FFE156] text-[#18181B] border-2 border-[#18181B] flex items-center justify-center gap-1.5 transition'
-          : 'btn-kr-tab py-2 rounded-lg text-[#18181B] dark:text-zinc-200 border-2 border-transparent flex items-center justify-center gap-1.5 transition';
-      });
+      if (window.lucide && box) lucide.createIcons({ nodes: [box] });
     }
 
-    function openKulinerRadarModal(initialTab = 'wheel') {
-      openModal('modal-kuliner-radar');
-      switchKulinerRadarTab(initialTab);
+    function saveKulinerLocally(payload, isEdit) {
+      if (isEdit) {
+        state.kuliner = state.kuliner.map(k => k.ID === payload.ID ? { ...k, ...payload } : k);
+      } else {
+        const localItem = {
+          ...payload,
+          ID: 'KUL-' + Date.now().toString(36).toUpperCase(),
+          Created_At: new Date().toISOString()
+        };
+        state.kuliner = [localItem, ...state.kuliner];
+      }
+      saveKulinerCache();
       renderKulinerSection();
       if (window.lucide) lucide.createIcons();
-      requestAnimationFrame(() => {
-        drawSpinWheel(getFilteredWheelPool(), state.wheelRotation);
-      });
     }
 
     function openKulinerModal(item = null) {
@@ -3941,8 +4017,9 @@
       document.getElementById('kuliner-id').value = isEdit ? item.ID : '';
       document.getElementById('modal-kuliner-title').textContent = isEdit ? 'Edit Tempat Kuliner' : 'Tambah Tempat Kuliner';
       document.getElementById('modal-kuliner-edit-badge').classList.toggle('hidden', !isEdit);
-      document.getElementById('btn-submit-kuliner-text').textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Tempat';
       document.getElementById('btn-delete-in-kuliner-modal').classList.toggle('hidden', !isEdit);
+      setKulinerSubmitLoading(false, isEdit);
+      hideKulinerFormError();
 
       document.getElementById('kuliner-nama').value = isEdit ? (item.Nama_Tempat || '') : '';
       document.getElementById('kuliner-status').value = isEdit ? (item.Status || 'Sudah Dicoba') : 'Sudah Dicoba';
@@ -3960,28 +4037,21 @@
     async function saveKulinerRecord(payload, isEdit) {
       try {
         const action = isEdit ? 'update_kuliner' : 'add_kuliner';
-        await postToGas(action, { data: payload });
+        const res = await postToGas(action, { data: payload });
+        // Pastikan item baru langsung masuk state walau respon tidak memuat ulang array kuliner
+        if (res && res.item && res.item.ID && !state.kuliner.some(k => k.ID === res.item.ID)) {
+          state.kuliner = [res.item, ...state.kuliner];
+        }
         saveKulinerCache();
         renderKulinerSection();
         if (window.lucide) lucide.createIcons();
         showToast(isEdit ? 'Tempat kuliner diperbarui di Google Sheets!' : 'Tempat kuliner tersimpan ke Google Sheets!', 'success');
       } catch (err) {
-        // Fallback rapi jika Code.gs belum di-deploy ke versi terbaru
-        if (String(err.message || '').includes('Aksi tidak dikenali')) {
-          if (isEdit) {
-            state.kuliner = state.kuliner.map(k => k.ID === payload.ID ? { ...k, ...payload } : k);
-          } else {
-            const localItem = {
-              ...payload,
-              ID: 'KUL-' + Date.now().toString(36).toUpperCase(),
-              Created_At: new Date().toISOString()
-            };
-            state.kuliner = [localItem, ...state.kuliner];
-          }
-          saveKulinerCache();
-          renderKulinerSection();
-          if (window.lucide) lucide.createIcons();
-          showToast('Tersimpan lokal! Deploy ulang Code.gs versi baru agar sinkron ke tab Kuliner_Radar.', 'info');
+        // Fallback otomatis jika Code.gs masih versi lama (belum ada aksi add_kuliner / update_kuliner)
+        const errMsg = String(err.message || '');
+        if (errMsg.includes('Aksi tidak dikenali')) {
+          saveKulinerLocally(payload, isEdit);
+          showToast('Tersimpan sementara di HP/browser! Deploy ulang Code.gs versi baru agar sinkron ke tab Kuliner_Radar.', 'info');
         } else {
           throw err;
         }
@@ -4415,201 +4485,240 @@
 
       const currY = new Date().getFullYear();
       const years = [];
-      for (let y = currY - 2; y <= currY + 3; y++) years.push(y);
-      selYear.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      for (let y = currY - 2; y <= currY + 5; y++) {
+        years.push(`<option value="${y}">${y}</option>`);
+      }
+      if (state.selectedYear < currY - 2 || state.selectedYear > currY + 5) {
+        years.push(`<option value="${state.selectedYear}">${state.selectedYear}</option>`);
+      }
+      selYear.innerHTML = years.join('');
 
-      syncPeriodSelectorValues();
-    }
-
-    function syncPeriodSelectorValues() {
-      const selMonth = document.getElementById('select-month');
-      const selYear = document.getElementById('select-year');
-      if (selMonth) selMonth.value = String(state.selectedMonth);
-      if (selYear) selYear.value = String(state.selectedYear);
+      selMonth.value = String(state.selectedMonth);
+      selYear.value = String(state.selectedYear);
     }
 
     function changePeriod(newYear, newMonth) {
-      state.selectedYear = newYear;
-      state.selectedMonth = newMonth;
+      let y = Number(newYear);
+      let m = Number(newMonth);
+      while (m < 1) { m += 12; y -= 1; }
+      while (m > 12) { m -= 12; y += 1; }
+
+      state.selectedYear = y;
+      state.selectedMonth = m;
       state.selectedDate = null;
       state.inspectedDate = null;
-      syncPeriodSelectorValues();
+
+      const selMonth = document.getElementById('select-month');
+      const selYear = document.getElementById('select-year');
+      if (selMonth) selMonth.value = String(m);
+      if (selYear) {
+        if (!Array.from(selYear.options).some(opt => Number(opt.value) === y)) {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.textContent = String(y);
+          selYear.appendChild(opt);
+        }
+        selYear.value = String(y);
+      }
+
       renderAll();
     }
 
-    function switchHistoryTab(tabName) {
-      state.activeTab = tabName;
-      const tabs = {
-        transaksi: { btn: 'tab-btn-transaksi', panel: 'tab-panel-transaksi' },
-        manual_debt: { btn: 'tab-btn-manual-debt', panel: 'tab-panel-manual-debt' },
-        pelunasan: { btn: 'tab-btn-pelunasan', panel: 'tab-panel-pelunasan' }
-      };
+    function switchHistoryTab(tab) {
+      state.activeTab = tab;
+      const tabs = [
+        { key: 'transaksi', btnId: 'tab-btn-transaksi', panelId: 'tab-panel-transaksi' },
+        { key: 'manual-debt', btnId: 'tab-btn-manual-debt', panelId: 'tab-panel-manual-debt' },
+        { key: 'pelunasan', btnId: 'tab-btn-pelunasan', panelId: 'tab-panel-pelunasan' }
+      ];
 
-      Object.entries(tabs).forEach(([key, cfg]) => {
-        const isActive = key === tabName;
-        const btn = document.getElementById(cfg.btn);
-        const panel = document.getElementById(cfg.panel);
+      tabs.forEach(t => {
+        const active = t.key === tab;
+        const btn = document.getElementById(t.btnId);
+        const panel = document.getElementById(t.panelId);
         if (btn) {
-          btn.className = isActive
+          btn.className = active
             ? 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B] truncate'
             : 'px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-sm font-extrabold text-[#18181B] dark:text-zinc-200 transition border-2 border-transparent truncate';
         }
-        if (panel) {
-          panel.classList.toggle('hidden', !isActive);
-        }
+        if (panel) panel.classList.toggle('hidden', !active);
       });
     }
 
-    function bindEvents() {
-      // Theme Toggle
-      document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
-        const isDark = document.documentElement.classList.contains('dark');
-        applyTheme(isDark ? 'light' : 'dark');
-        renderCharts(computeAnalytics());
+    function switchKulinerModalTab(tab) {
+      state.kulinerModalTab = tab;
+      const wheelPanel = document.getElementById('kr-panel-wheel');
+      const catalogPanel = document.getElementById('kr-panel-catalog');
+
+      if (tab === 'wheel') {
+        if (wheelPanel) wheelPanel.className = 'lg:col-span-5 nb-card-sm rounded-3xl overflow-hidden';
+        if (catalogPanel) catalogPanel.className = 'hidden lg:block lg:col-span-7 nb-card-sm rounded-3xl p-4 space-y-3.5';
+      } else {
+        if (wheelPanel) wheelPanel.className = 'hidden lg:block lg:col-span-5 nb-card-sm rounded-3xl overflow-hidden';
+        if (catalogPanel) catalogPanel.className = 'lg:block lg:col-span-7 nb-card-sm rounded-3xl p-4 space-y-3.5';
+      }
+
+      document.querySelectorAll('.btn-kr-tab').forEach(btn => {
+        const active = btn.dataset.krtab === tab;
+        btn.className = active
+          ? 'btn-kr-tab py-2 rounded-lg bg-[#FFE156] text-[#18181B] border-2 border-[#18181B] flex items-center justify-center gap-1.5 transition'
+          : 'btn-kr-tab py-2 rounded-lg border-2 border-transparent flex items-center justify-center gap-1.5 transition';
       });
 
-      // Refresh & GSheet Modal
+      if (tab === 'wheel') {
+        requestAnimationFrame(() => drawSpinWheel(getFilteredWheelPool(), state.wheelRotation));
+      }
+    }
+
+    function openKulinerRadarModal() {
+      renderKulinerSection();
+      switchKulinerModalTab(state.kulinerModalTab || 'wheel');
+      openModal('modal-kuliner-radar');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        drawSpinWheel(getFilteredWheelPool(), state.wheelRotation);
+      }, 60);
+    }
+
+    function bindEvents() {
+      // --- Navbar & Period Controls ---
+      document.getElementById('btn-prev-month')?.addEventListener('click', () => {
+        changePeriod(state.selectedYear, state.selectedMonth - 1);
+      });
+
+      document.getElementById('btn-next-month')?.addEventListener('click', () => {
+        changePeriod(state.selectedYear, state.selectedMonth + 1);
+      });
+
+      document.getElementById('select-month')?.addEventListener('change', e => {
+        changePeriod(state.selectedYear, Number(e.target.value));
+      });
+
+      document.getElementById('select-year')?.addEventListener('change', e => {
+        changePeriod(Number(e.target.value), state.selectedMonth);
+      });
+
+      document.getElementById('btn-today-month')?.addEventListener('click', () => {
+        const today = new Date();
+        state.selectedDate = null;
+        state.inspectedDate = getTodayISO();
+        changePeriod(today.getFullYear(), today.getMonth() + 1);
+      });
+
       document.getElementById('btn-refresh')?.addEventListener('click', () => fetchAllData(true));
       document.getElementById('btn-open-gsheet-modal')?.addEventListener('click', openGsheetModal);
       document.getElementById('connection-badge')?.addEventListener('click', openGsheetModal);
-      document.getElementById('btn-close-modal-gsheet')?.addEventListener('click', () => closeModal('modal-gsheet'));
 
-      document.getElementById('form-gsheet')?.addEventListener('submit', async e => {
-        e.preventDefault();
-        const val = document.getElementById('gsheet-url-input').value.trim();
-        if (!val || val === GAS_WEBAPP_URL) {
-          localStorage.removeItem(CUSTOM_GAS_URL_KEY);
-        } else {
-          localStorage.setItem(CUSTOM_GAS_URL_KEY, val);
-        }
-        closeModal('modal-gsheet');
-        await fetchAllData(true);
+      document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
+        const nextMode = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(nextMode);
+        renderCharts(computeAnalytics());
       });
 
-      document.getElementById('btn-format-gsheet')?.addEventListener('click', async () => {
-        try {
-          showToast('Merapikan 7 tab Google Sheets...', 'info');
-          await postToGas('sync_format', {});
-          renderAll();
-          showToast('Seluruh kolom & rekap Google Sheets berhasil dirapikan!', 'success');
-        } catch (err) {
-          showToast(`Gagal merapikan GSheet: ${err.message}`, 'error');
-        }
-      });
-
-      // Period Navigation
-      document.getElementById('select-month')?.addEventListener('change', e => {
-        changePeriod(state.selectedYear, parseInt(e.target.value, 10));
-      });
-      document.getElementById('select-year')?.addEventListener('change', e => {
-        changePeriod(parseInt(e.target.value, 10), state.selectedMonth);
-      });
-      document.getElementById('btn-prev-month')?.addEventListener('click', () => {
-        let m = state.selectedMonth - 1;
-        let y = state.selectedYear;
-        if (m < 1) { m = 12; y -= 1; }
-        changePeriod(y, m);
-      });
-      document.getElementById('btn-next-month')?.addEventListener('click', () => {
-        let m = state.selectedMonth + 1;
-        let y = state.selectedYear;
-        if (m > 12) { m = 1; y += 1; }
-        changePeriod(y, m);
-      });
-      document.getElementById('btn-today-month')?.addEventListener('click', () => {
-        const now = new Date();
-        changePeriod(now.getFullYear(), now.getMonth() + 1);
-      });
-
-      // Quick Open Modals
+      // --- Quick Action Triggers ---
       document.getElementById('btn-open-add-desktop')?.addEventListener('click', () => openTrxModal());
       document.getElementById('btn-open-add-mobile')?.addEventListener('click', () => openTrxModal());
       document.getElementById('btn-hero-add')?.addEventListener('click', () => openTrxModal());
-      document.getElementById('btn-add-for-date')?.addEventListener('click', () => openTrxModal(null, state.inspectedDate));
-
       document.getElementById('btn-hero-saldo')?.addEventListener('click', openSaldoModal);
-      document.getElementById('btn-open-saldo-card')?.addEventListener('click', openSaldoModal);
       document.getElementById('btn-edit-saldo-inline')?.addEventListener('click', openSaldoModal);
-
+      document.getElementById('btn-open-saldo-card')?.addEventListener('click', openSaldoModal);
       document.getElementById('btn-hero-pay')?.addEventListener('click', () => openPaymentModal(AMRI_NAME));
-      document.querySelectorAll('.btn-quick-pay').forEach(btn => {
-        btn.addEventListener('click', () => openPaymentModal(btn.dataset.payPerson));
-      });
 
-      document.getElementById('btn-open-manual-debt')?.addEventListener('click', () => openManualDebtModal('SPLIT_85_15'));
-      document.querySelectorAll('.btn-quick-manual').forEach(btn => {
-        btn.addEventListener('click', () => openManualDebtModal(btn.dataset.manualPerson));
-      });
+      document.getElementById('btn-nav-kuliner')?.addEventListener('click', openKulinerRadarModal);
+      document.getElementById('btn-hero-kuliner')?.addEventListener('click', openKulinerRadarModal);
+      document.getElementById('btn-mobile-kuliner')?.addEventListener('click', openKulinerRadarModal);
 
-      // Debt Scope Toggle
+      // --- Debt Scope & Quick Debt Actions ---
       document.querySelectorAll('.btn-debt-scope').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.debtScope = btn.dataset.scope;
+          state.debtScope = btn.dataset.scope === 'month' ? 'month' : 'all';
           renderAll();
         });
       });
 
-      // Clear Date Filter
-      const clearDateFilter = () => {
+      document.getElementById('btn-open-manual-debt')?.addEventListener('click', () => openManualDebtModal(AMRI_NAME));
+
+      document.querySelectorAll('.btn-quick-manual').forEach(btn => {
+        btn.addEventListener('click', () => openManualDebtModal(btn.dataset.manualPerson || AMRI_NAME));
+      });
+
+      document.querySelectorAll('.btn-quick-pay').forEach(btn => {
+        btn.addEventListener('click', () => openPaymentModal(btn.dataset.payPerson || AMRI_NAME));
+      });
+
+      // --- Calendar & Daily Inspector ---
+      document.getElementById('btn-clear-date-filter')?.addEventListener('click', () => {
         state.selectedDate = null;
         renderAll();
-      };
-      document.getElementById('btn-clear-date-filter')?.addEventListener('click', clearDateFilter);
-      document.getElementById('btn-remove-table-date')?.addEventListener('click', clearDateFilter);
-      document.getElementById('btn-show-all-month-dates')?.addEventListener('click', clearDateFilter);
+      });
 
-      // History Tabs
+      document.getElementById('btn-add-for-date')?.addEventListener('click', () => {
+        openTrxModal(null, state.inspectedDate || state.selectedDate);
+      });
+
+      // --- Export WA & CSV ---
+      document.getElementById('btn-copy-wa-top')?.addEventListener('click', copyWhatsAppSummary);
+      document.getElementById('btn-copy-wa')?.addEventListener('click', copyWhatsAppSummary);
+      document.getElementById('btn-export-csv')?.addEventListener('click', exportMonthCsv);
+
+      // --- History Tabs & Filters ---
       document.getElementById('tab-btn-transaksi')?.addEventListener('click', () => switchHistoryTab('transaksi'));
-      document.getElementById('tab-btn-manual-debt')?.addEventListener('click', () => switchHistoryTab('manual_debt'));
+      document.getElementById('tab-btn-manual-debt')?.addEventListener('click', () => switchHistoryTab('manual-debt'));
       document.getElementById('tab-btn-pelunasan')?.addEventListener('click', () => switchHistoryTab('pelunasan'));
 
-      // Table Filters
       document.getElementById('filter-search')?.addEventListener('input', e => {
         state.searchQuery = e.target.value;
         renderTransaksiLedger(computeAnalytics());
+        if (window.lucide) lucide.createIcons();
       });
+
       document.getElementById('filter-category')?.addEventListener('change', e => {
         state.filterCategory = e.target.value;
         renderTransaksiLedger(computeAnalytics());
+        if (window.lucide) lucide.createIcons();
       });
+
       document.getElementById('filter-waktu')?.addEventListener('change', e => {
         state.filterWaktu = e.target.value;
         renderTransaksiLedger(computeAnalytics());
+        if (window.lucide) lucide.createIcons();
       });
 
-      // Export WA & CSV
-      document.getElementById('btn-copy-wa')?.addEventListener('click', copyWhatsAppSummary);
-      document.getElementById('btn-copy-wa-top')?.addEventListener('click', copyWhatsAppSummary);
-      document.getElementById('btn-export-csv')?.addEventListener('click', exportMonthCsv);
+      const clearTableDateFilter = () => {
+        state.selectedDate = null;
+        renderAll();
+      };
+      document.getElementById('btn-remove-table-date')?.addEventListener('click', clearTableDateFilter);
+      document.getElementById('btn-show-all-month-dates')?.addEventListener('click', clearTableDateFilter);
 
-      // --- Modal 1: Form Transaksi ---
+      // --- Modal 1: Transaksi Makan (+ Live Split Simulator) ---
       document.getElementById('btn-close-modal-trx')?.addEventListener('click', () => closeModal('modal-transaksi'));
       document.getElementById('btn-cancel-trx')?.addEventListener('click', () => closeModal('modal-transaksi'));
+      document.getElementById('trx-tanggal')?.addEventListener('change', updateLiveSplitSimulator);
 
-      const trxNominalEl = document.getElementById('trx-nominal');
-      trxNominalEl?.addEventListener('input', e => {
+      document.getElementById('trx-nominal')?.addEventListener('input', e => {
         e.target.value = formatRupiahInputString(e.target.value);
         updateLiveSplitSimulator();
       });
-      document.getElementById('trx-tanggal')?.addEventListener('change', updateLiveSplitSimulator);
 
       document.querySelectorAll('.btn-nominal-preset').forEach(btn => {
         btn.addEventListener('click', () => {
-          const cur = parseRupiahInput(trxNominalEl.value);
-          const add = parseInt(btn.dataset.preset, 10) || 0;
-          trxNominalEl.value = formatRupiahInputString(cur + add);
+          const inputEl = document.getElementById('trx-nominal');
+          const current = parseRupiahInput(inputEl.value);
+          const addVal = parseInt(btn.dataset.preset, 10) || 0;
+          inputEl.value = formatRupiahInputString(current + addVal);
           updateLiveSplitSimulator();
         });
       });
 
       document.getElementById('btn-delete-in-trx-modal')?.addEventListener('click', () => {
-        const id = document.getElementById('trx-id').value;
+        const id = document.getElementById('trx-id').value.trim();
         const tx = state.transactions.find(t => t.ID === id);
         if (!tx) return;
         closeModal('modal-transaksi');
         openConfirmDelete(
           'Hapus Transaksi Makan?',
-          `"${tx.Deskripsi}" (${formatRupiah(tx.Nominal)}) akan dihapus dari Google Sheets.`,
+          `"${tx.Deskripsi}" (${formatRupiah(tx.Nominal)}) pada ${formatDisplayDate(tx.Tanggal)} akan dihapus dari Google Sheets.`,
           async () => {
             await postToGas('delete_transaction', { id: tx.ID });
             renderAll();
@@ -4620,19 +4729,19 @@
 
       document.getElementById('form-transaksi')?.addEventListener('submit', async e => {
         e.preventDefault();
-        const btn = document.getElementById('btn-submit-trx');
         const id = document.getElementById('trx-id').value.trim();
-        const tanggal = document.getElementById('trx-tanggal').value;
+        const isEdit = Boolean(id);
         const nominal = parseRupiahInput(document.getElementById('trx-nominal').value);
 
         if (nominal <= 0) {
           showToast('Nominal transaksi harus lebih dari Rp 0.', 'error');
+          document.getElementById('trx-nominal')?.focus();
           return;
         }
 
         const payload = {
           ID: id || undefined,
-          Tanggal: tanggal,
+          Tanggal: document.getElementById('trx-tanggal').value,
           Waktu_Makan: document.getElementById('trx-waktu').value,
           Kategori: document.getElementById('trx-kategori').value,
           Deskripsi: document.getElementById('trx-deskripsi').value.trim(),
@@ -4640,67 +4749,78 @@
           Metode_Bayar: document.getElementById('trx-metode').value
         };
 
-        btn.disabled = true;
-        try {
-          const action = id ? 'update_transaction' : 'add_transaction';
-          await postToGas(action, { data: payload });
-          closeModal('modal-transaksi');
+        const submitBtn = document.getElementById('btn-submit-trx');
+        const submitTxt = document.getElementById('btn-submit-trx-text');
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitTxt) submitTxt.textContent = 'Menyimpan...';
 
-          // Pindah bulan ke tanggal transaksi, tampilkan semua transaksi di bulan itu
-          const [y, m] = tanggal.split('-').map(Number);
-          state.selectedYear = y;
-          state.selectedMonth = m;
-          state.selectedDate = null;
-          state.inspectedDate = tanggal;
-          syncPeriodSelectorValues();
+        try {
+          await postToGas(isEdit ? 'update_transaction' : 'add_transaction', { data: payload });
+          if (payload.Tanggal && /^\d{4}-\d{2}-\d{2}$/.test(payload.Tanggal)) {
+            const [y, m] = payload.Tanggal.split('-').map(Number);
+            state.selectedYear = y;
+            state.selectedMonth = m;
+            state.inspectedDate = payload.Tanggal;
+            state.selectedDate = null;
+            const selMonth = document.getElementById('select-month');
+            const selYear = document.getElementById('select-year');
+            if (selMonth) selMonth.value = String(m);
+            if (selYear) selYear.value = String(y);
+          }
           renderAll();
-          showToast(id ? 'Transaksi berhasil diperbarui!' : 'Transaksi makan tersimpan ke Google Sheets!', 'success');
+          closeModal('modal-transaksi');
+          showToast(isEdit ? 'Transaksi berhasil diperbarui!' : 'Transaksi makan tersimpan ke Google Sheets!', 'success');
         } catch (err) {
           showToast(`Gagal menyimpan transaksi: ${err.message}`, 'error');
         } finally {
-          btn.disabled = false;
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitTxt) submitTxt.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi';
         }
       });
 
-      // --- Modal 2: Form Pelunasan ---
+      // --- Modal 2: Pelunasan Hutang ---
       document.getElementById('btn-close-modal-pay')?.addEventListener('click', () => closeModal('modal-payment'));
       document.getElementById('btn-cancel-pay')?.addEventListener('click', () => closeModal('modal-payment'));
       document.getElementById('pay-nama')?.addEventListener('change', updatePaymentRemainingInfo);
 
-      const payNominalEl = document.getElementById('pay-nominal');
-      payNominalEl?.addEventListener('input', e => {
+      document.getElementById('btn-pay-full')?.addEventListener('click', () => {
+        const remaining = updatePaymentRemainingInfo();
+        if (remaining <= 0) {
+          showToast('Hutang sudah lunas (Rp 0)!', 'info');
+          return;
+        }
+        document.getElementById('pay-nominal').value = formatRupiahInputString(remaining);
+      });
+
+      document.getElementById('pay-nominal')?.addEventListener('input', e => {
         e.target.value = formatRupiahInputString(e.target.value);
       });
 
-      document.getElementById('btn-pay-full')?.addEventListener('click', () => {
-        const rem = updatePaymentRemainingInfo();
-        payNominalEl.value = rem > 0 ? formatRupiahInputString(rem) : '';
-      });
-
       document.getElementById('btn-delete-in-pay-modal')?.addEventListener('click', () => {
-        const id = document.getElementById('pay-id').value;
+        const id = document.getElementById('pay-id').value.trim();
         const pay = state.payments.find(p => p.ID === id);
         if (!pay) return;
         closeModal('modal-payment');
         openConfirmDelete(
-          'Hapus Pelunasan?',
-          `Pembayaran ${pay.Nama} sebesar ${formatRupiah(pay.Nominal)} akan dihapus.`,
+          'Hapus Riwayat Pelunasan?',
+          `Pembayaran ${pay.Nama} sebesar ${formatRupiah(pay.Nominal)} pada ${formatDisplayDate(pay.Tanggal)} akan dihapus.`,
           async () => {
             await postToGas('delete_payment', { id: pay.ID });
             renderAll();
-            showToast('Pelunasan berhasil dihapus!', 'success');
+            showToast('Riwayat pelunasan berhasil dihapus!', 'success');
           }
         );
       });
 
       document.getElementById('form-payment')?.addEventListener('submit', async e => {
         e.preventDefault();
-        const btn = document.getElementById('btn-submit-pay');
         const id = document.getElementById('pay-id').value.trim();
-        const nominal = parseRupiahInput(payNominalEl.value);
+        const isEdit = Boolean(id);
+        const nominal = parseRupiahInput(document.getElementById('pay-nominal').value);
 
         if (nominal <= 0) {
           showToast('Nominal pembayaran harus lebih dari Rp 0.', 'error');
+          document.getElementById('pay-nominal')?.focus();
           return;
         }
 
@@ -4712,108 +4832,112 @@
           Catatan: document.getElementById('pay-catatan').value.trim()
         };
 
-        btn.disabled = true;
+        const submitBtn = document.getElementById('btn-submit-pay');
+        const submitTxt = document.getElementById('btn-submit-pay-text');
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitTxt) submitTxt.textContent = 'Menyimpan...';
+
         try {
-          const action = id ? 'update_payment' : 'add_payment';
-          await postToGas(action, { data: payload });
-          closeModal('modal-payment');
+          await postToGas(isEdit ? 'update_payment' : 'add_payment', { data: payload });
           renderAll();
-          showToast(id ? 'Pelunasan berhasil diperbarui!' : 'Pembayaran hutang berhasil dicatat!', 'success');
+          closeModal('modal-payment');
+          showToast(isEdit ? 'Pelunasan berhasil diperbarui!' : 'Pembayaran hutang berhasil dicatat!', 'success');
         } catch (err) {
           showToast(`Gagal menyimpan pelunasan: ${err.message}`, 'error');
         } finally {
-          btn.disabled = false;
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitTxt) submitTxt.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Pembayaran';
         }
       });
 
-      // --- Modal 2B: Form Saldo Bulanan ---
+      // --- Modal 2B: Saldo Bulanan ---
       document.getElementById('btn-close-modal-saldo')?.addEventListener('click', () => closeModal('modal-saldo'));
       document.getElementById('btn-cancel-saldo')?.addEventListener('click', () => closeModal('modal-saldo'));
 
-      const saldoNominalEl = document.getElementById('saldo-nominal');
-      saldoNominalEl?.addEventListener('input', e => {
+      document.getElementById('saldo-nominal')?.addEventListener('input', e => {
         e.target.value = formatRupiahInputString(e.target.value);
         updateSaldoPreview();
       });
 
       document.getElementById('btn-saldo-fill-target')?.addEventListener('click', () => {
         const target = DAILY_LIMIT * getDaysInMonth(state.selectedYear, state.selectedMonth);
-        saldoNominalEl.value = formatRupiahInputString(target);
+        document.getElementById('saldo-nominal').value = formatRupiahInputString(target);
         updateSaldoPreview();
       });
 
       document.querySelectorAll('.btn-saldo-preset').forEach(btn => {
         btn.addEventListener('click', () => {
-          saldoNominalEl.value = formatRupiahInputString(btn.dataset.saldoPreset);
+          document.getElementById('saldo-nominal').value = formatRupiahInputString(btn.dataset.saldoPreset);
           updateSaldoPreview();
         });
       });
 
       document.getElementById('btn-reset-saldo-modal')?.addEventListener('click', () => {
-        const monthKey = getMonthKey(state.selectedYear, state.selectedMonth);
-        const label = `${MONTH_NAMES[state.selectedMonth - 1]} ${state.selectedYear}`;
+        const bulan = getMonthKey(state.selectedYear, state.selectedMonth);
         closeModal('modal-saldo');
         openConfirmDelete(
-          `Reset Saldo ${label}?`,
-          'Saldo awal untuk bulan ini akan direset ke Rp 0.',
+          'Reset Saldo Bulanan?',
+          `Saldo awal bulan ${MONTH_NAMES[state.selectedMonth - 1]} ${state.selectedYear} akan dihapus (kembali ke belum diatur).`,
           async () => {
-            await postToGas('delete_monthly_saldo', { bulan: monthKey });
+            await postToGas('delete_monthly_saldo', { bulan });
             renderAll();
-            showToast(`Saldo ${label} berhasil direset.`, 'success');
+            showToast('Saldo bulanan berhasil direset!', 'success');
           }
         );
       });
 
       document.getElementById('form-saldo')?.addEventListener('submit', async e => {
         e.preventDefault();
-        const btn = document.getElementById('btn-submit-saldo');
-        const monthKey = getMonthKey(state.selectedYear, state.selectedMonth);
-        const saldo = parseRupiahInput(saldoNominalEl.value);
-        const catatan = document.getElementById('saldo-catatan').value.trim();
+        const saldoVal = parseRupiahInput(document.getElementById('saldo-nominal').value);
+        const payload = {
+          Bulan: getMonthKey(state.selectedYear, state.selectedMonth),
+          Saldo: saldoVal,
+          Catatan: document.getElementById('saldo-catatan').value.trim()
+        };
 
-        btn.disabled = true;
+        const submitBtn = document.getElementById('btn-submit-saldo');
+        if (submitBtn) submitBtn.disabled = true;
+
         try {
-          await postToGas('set_monthly_saldo', {
-            data: { Bulan: monthKey, Saldo: saldo, Catatan: catatan }
-          });
-          closeModal('modal-saldo');
+          await postToGas('set_monthly_saldo', { data: payload });
           renderAll();
-          showToast(`Saldo ${MONTH_NAMES[state.selectedMonth - 1]} ${state.selectedYear} tersimpan!`, 'success');
+          closeModal('modal-saldo');
+          showToast(`Saldo ${MONTH_NAMES[state.selectedMonth - 1]} ${state.selectedYear} disimpan: ${formatRupiah(saldoVal)}!`, 'success');
         } catch (err) {
-          showToast(`Gagal menyimpan saldo: ${err.message}`, 'error');
+          showToast(`Gagal menyimpan saldo bulanan: ${err.message}`, 'error');
         } finally {
-          btn.disabled = false;
+          if (submitBtn) submitBtn.disabled = false;
         }
       });
 
-      // --- Modal 2C: Form Hutang Manual ---
+      // --- Modal 2C: Hutang Manual ---
       document.getElementById('btn-close-modal-manual-debt')?.addEventListener('click', () => closeModal('modal-manual-debt'));
       document.getElementById('btn-cancel-manual-debt')?.addEventListener('click', () => closeModal('modal-manual-debt'));
+      document.getElementById('manual-debt-nama')?.addEventListener('change', updateManualDebtSplitPreview);
 
-      const mdNominalEl = document.getElementById('manual-debt-nominal');
-      mdNominalEl?.addEventListener('input', e => {
+      document.getElementById('manual-debt-nominal')?.addEventListener('input', e => {
         e.target.value = formatRupiahInputString(e.target.value);
         updateManualDebtSplitPreview();
       });
-      document.getElementById('manual-debt-nama')?.addEventListener('change', updateManualDebtSplitPreview);
 
       document.querySelectorAll('.btn-md-preset').forEach(btn => {
         btn.addEventListener('click', () => {
-          const cur = parseRupiahInput(mdNominalEl.value);
-          const add = parseInt(btn.dataset.mdPreset, 10) || 0;
-          mdNominalEl.value = formatRupiahInputString(cur + add);
+          const inputEl = document.getElementById('manual-debt-nominal');
+          const current = parseRupiahInput(inputEl.value);
+          const addVal = parseInt(btn.dataset.mdPreset, 10) || 0;
+          inputEl.value = formatRupiahInputString(current + addVal);
           updateManualDebtSplitPreview();
         });
       });
 
       document.getElementById('btn-delete-in-manual-debt-modal')?.addEventListener('click', () => {
-        const id = document.getElementById('manual-debt-id').value;
+        const id = document.getElementById('manual-debt-id').value.trim();
         const md = state.manualDebts.find(item => item.ID === id);
         if (!md) return;
         closeModal('modal-manual-debt');
         openConfirmDelete(
           'Hapus Hutang Manual?',
-          `Hutang manual ${md.Nama} sebesar ${formatRupiah(md.Nominal)} akan dihapus.`,
+          `Hutang manual ${md.Nama} sebesar ${formatRupiah(md.Nominal)} ("${md.Keterangan}") akan dihapus.`,
           async () => {
             await postToGas('delete_manual_debt', { id: md.ID });
             renderAll();
@@ -4824,12 +4948,13 @@
 
       document.getElementById('form-manual-debt')?.addEventListener('submit', async e => {
         e.preventDefault();
-        const btn = document.getElementById('btn-submit-manual-debt');
         const id = document.getElementById('manual-debt-id').value.trim();
-        const nominal = parseRupiahInput(mdNominalEl.value);
+        const isEdit = Boolean(id);
+        const nominal = parseRupiahInput(document.getElementById('manual-debt-nominal').value);
 
         if (nominal <= 0) {
           showToast('Nominal hutang manual harus lebih dari Rp 0.', 'error');
+          document.getElementById('manual-debt-nominal')?.focus();
           return;
         }
 
@@ -4841,32 +4966,67 @@
           Keterangan: document.getElementById('manual-debt-keterangan').value.trim()
         };
 
-        btn.disabled = true;
+        const submitBtn = document.getElementById('btn-submit-manual-debt');
+        const submitTxt = document.getElementById('btn-submit-manual-debt-text');
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitTxt) submitTxt.textContent = 'Menyimpan...';
+
         try {
-          const action = id ? 'update_manual_debt' : 'add_manual_debt';
-          await postToGas(action, { data: payload });
-          closeModal('modal-manual-debt');
+          await postToGas(isEdit ? 'update_manual_debt' : 'add_manual_debt', { data: payload });
           renderAll();
-          showToast(id ? 'Hutang manual berhasil diperbarui!' : 'Hutang manual berhasil ditambahkan!', 'success');
+          closeModal('modal-manual-debt');
+          showToast(isEdit ? 'Hutang manual berhasil diperbarui!' : 'Hutang manual berhasil ditambahkan!', 'success');
         } catch (err) {
           showToast(`Gagal menyimpan hutang manual: ${err.message}`, 'error');
         } finally {
-          btn.disabled = false;
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitTxt) submitTxt.textContent = isEdit ? 'Simpan Perubahan' : 'Simpan Hutang';
         }
       });
 
-      // --- Section 6: Kuliner Radar & Spin the Wheel (Pop-Up) ---
-      document.getElementById('btn-nav-kuliner')?.addEventListener('click', () => openKulinerRadarModal('wheel'));
-      document.getElementById('btn-hero-kuliner')?.addEventListener('click', () => openKulinerRadarModal('wheel'));
-      document.getElementById('btn-mobile-kuliner')?.addEventListener('click', () => openKulinerRadarModal('wheel'));
-      document.getElementById('btn-close-modal-kuliner-radar')?.addEventListener('click', () => closeModal('modal-kuliner-radar'));
+      // --- Modal 3: Koneksi Google Sheets ---
+      document.getElementById('btn-close-modal-gsheet')?.addEventListener('click', () => closeModal('modal-gsheet'));
 
-      document.querySelectorAll('.btn-kr-tab').forEach(btn => {
-        btn.addEventListener('click', () => switchKulinerRadarTab(btn.dataset.krtab));
+      document.getElementById('btn-format-gsheet')?.addEventListener('click', async () => {
+        const btn = document.getElementById('btn-format-gsheet');
+        if (btn) btn.disabled = true;
+        try {
+          await postToGas('sync_format');
+          renderAll();
+          showToast('Seluruh 7 tab Google Sheets berhasil dirapikan!', 'success');
+        } catch (err) {
+          showToast(`Gagal merapikan Google Sheets: ${err.message}`, 'error');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       });
 
-      document.getElementById('btn-open-add-kuliner')?.addEventListener('click', () => openKulinerModal());
+      document.getElementById('form-gsheet')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const rawUrl = document.getElementById('gsheet-url-input').value.trim();
+        if (!rawUrl) {
+          localStorage.removeItem(CUSTOM_GAS_URL_KEY);
+          showToast('Kembali menggunakan URL Google Sheets bawaan.', 'info');
+        } else if (!rawUrl.startsWith('https://script.google.com/')) {
+          showToast('URL harus diawali dengan https://script.google.com/', 'error');
+          return;
+        } else {
+          localStorage.setItem(CUSTOM_GAS_URL_KEY, rawUrl);
+          showToast('URL Google Sheets disimpan!', 'success');
+        }
+        closeModal('modal-gsheet');
+        await fetchAllData(true);
+      });
+
+      // --- Modal Kuliner Radar & Form Tambah/Edit Tempat ---
+      document.getElementById('btn-close-modal-kuliner-radar')?.addEventListener('click', () => closeModal('modal-kuliner-radar'));
+      document.getElementById('btn-open-add-kuliner')?.addEventListener('click', () => openKulinerModal(null));
       document.getElementById('btn-seed-kuliner')?.addEventListener('click', seedSampleKuliner);
+
+      document.querySelectorAll('.btn-kr-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchKulinerModalTab(btn.dataset.krtab || 'wheel'));
+      });
+
       document.getElementById('btn-close-modal-kuliner')?.addEventListener('click', () => closeModal('modal-kuliner'));
       document.getElementById('btn-cancel-kuliner')?.addEventListener('click', () => closeModal('modal-kuliner'));
 
@@ -4874,30 +5034,38 @@
         btn.addEventListener('click', () => setKulinerRatingUI(btn.dataset.rate));
       });
 
-      document.getElementById('kuliner-status')?.addEventListener('change', e => {
-        if (e.target.value === 'Wishlist' && parseFloat(document.getElementById('kuliner-rating').value) > 0 && !document.getElementById('kuliner-id').value) {
-          setKulinerRatingUI(0);
-        }
-      });
-
       document.getElementById('btn-delete-in-kuliner-modal')?.addEventListener('click', () => {
-        const id = document.getElementById('kuliner-id').value;
+        const id = document.getElementById('kuliner-id').value.trim();
         const item = state.kuliner.find(k => k.ID === id);
         if (!item) return;
         closeModal('modal-kuliner');
         openConfirmDelete(
           'Hapus Tempat Kuliner?',
-          `"${item.Nama_Tempat}" akan dihapus dari Kuliner Radar.`,
+          `"${item.Nama_Tempat}" (${item.Area}) akan dihapus dari Kuliner Radar.`,
           async () => {
             await deleteKulinerRecord(item.ID);
           }
         );
       });
 
+      document.getElementById('btn-save-kuliner-local')?.addEventListener('click', () => {
+        if (!pendingLocalKuliner) return;
+        saveKulinerLocally(pendingLocalKuliner.payload, pendingLocalKuliner.isEdit);
+        hideKulinerFormError();
+        closeModal('modal-kuliner');
+        showToast('Tersimpan sementara di HP/browser ini. Pastikan Code.gs sudah di-deploy ulang agar sinkron ke GSheet.', 'info');
+      });
+
       document.getElementById('form-kuliner')?.addEventListener('submit', async e => {
         e.preventDefault();
-        const btn = document.getElementById('btn-submit-kuliner');
+        hideKulinerFormError();
         const id = document.getElementById('kuliner-id').value.trim();
+        const isEdit = Boolean(id);
+
+        let mapsUrl = document.getElementById('kuliner-maps').value.trim();
+        if (mapsUrl && !/^https?:\/\//i.test(mapsUrl)) {
+          mapsUrl = 'https://' + mapsUrl;
+        }
 
         const payload = {
           ID: id || undefined,
@@ -4908,22 +5076,26 @@
           Area: document.getElementById('kuliner-area').value.trim() || 'Umum',
           Rating: parseFloat(document.getElementById('kuliner-rating').value) || 0,
           Catatan: document.getElementById('kuliner-catatan').value.trim(),
-          Maps_Url: document.getElementById('kuliner-maps').value.trim()
+          Maps_Url: mapsUrl
         };
 
         if (!payload.Nama_Tempat) {
+          showKulinerFormError('Nama tempat makan / coffee shop wajib diisi.', null, isEdit);
           showToast('Nama tempat wajib diisi.', 'error');
+          document.getElementById('kuliner-nama')?.focus();
           return;
         }
 
-        btn.disabled = true;
+        setKulinerSubmitLoading(true, isEdit);
         try {
-          await saveKulinerRecord(payload, Boolean(id));
+          await saveKulinerRecord(payload, isEdit);
+          hideKulinerFormError();
           closeModal('modal-kuliner');
         } catch (err) {
+          showKulinerFormError(`Gagal ke Google Sheets: ${err.message}`, payload, isEdit);
           showToast(`Gagal menyimpan tempat kuliner: ${err.message}`, 'error');
         } finally {
-          btn.disabled = false;
+          setKulinerSubmitLoading(false, isEdit);
         }
       });
 
