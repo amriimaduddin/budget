@@ -353,7 +353,7 @@
               &amp; split hutang.
             </h1>
             <p class="text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 leading-relaxed">
-              Periode aktif <strong id="hero-month-label" class="underline decoration-2 decoration-[#18181B] dark:decoration-[#FFE156]">Desember 2026</strong>. Setiap kelebihan di atas Rp 80.000/hari otomatis dibagi <strong>85% Amri Ganteng</strong> &amp; <strong>15% </strong> dan tersimpan rapi ke Google Sheets.
+              Periode aktif <strong id="hero-month-label" class="underline decoration-2 decoration-[#18181B] dark:decoration-[#FFE156]">Desember 2026</strong>. Setiap kelebihan di atas Rp 80.000/hari otomatis dibagi <strong>85% Amri Ganteng</strong> &amp; <strong>15% Yana Cantik</strong> dan tersimpan rapi ke Google Sheets.
             </p>
           </div>
 
@@ -545,7 +545,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="font-display text-lg sm:text-xl font-extrabold">Rincian Hutang Overbudget &amp; Manual</h2>
-            <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Otomatis 85% Amri Ganteng &amp; 15%  + tambahan hutang manual</p>
+            <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Otomatis 85% Amri Ganteng &amp; 15% Yana Cantik + tambahan hutang manual</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="btn-open-manual-debt" class="nb-btn bg-[#FFD2A6] text-[#18181B] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold">
@@ -595,50 +595,50 @@
               </div>
 
               <div class="grid grid-cols-2 gap-2.5 text-xs">
-                <div class="rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-500 p-3">
-                  <span class="text-zinc-500 dark:text-zinc-400 block text-[11px] font-bold">Total Akumulasi</span>
-                  <span id="amri-total-debt" class="font-extrabold tabular-nums text-sm">Rp 0</span>
-                  <span id="amri-debt-breakdown" class="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">Over: Rp 0 + Manual: Rp 0</span>
+                <div class="rounded-2xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-300 p-3">
+                  <p class="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">Total Akumulasi</p>
+                  <p id="amri-total-debt" class="font-extrabold text-sm mt-0.5 tabular-nums">Rp 0</p>
+                  <p id="amri-debt-breakdown" class="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">Over: Rp 0 &bull; Manual: Rp 0</p>
                 </div>
-                <div class="rounded-xl bg-[#A7F3B5] text-[#18181B] border-2 border-[#18181B] p-3">
-                  <span class="block text-[11px] font-bold opacity-80">Sudah Dibayar</span>
-                  <span id="amri-total-paid" class="font-extrabold tabular-nums text-sm">Rp 0</span>
+                <div class="rounded-2xl bg-[#A7F3B5] text-[#18181B] border-2 border-[#18181B] p-3">
+                  <p class="text-[11px] font-bold opacity-80">Sudah Dibayar</p>
+                  <p id="amri-paid-debt" class="font-extrabold text-sm mt-0.5 tabular-nums">Rp 0</p>
                 </div>
               </div>
 
-              <div>
-                <div class="flex justify-between text-[11px] font-extrabold mb-1.5">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-extrabold">
                   <span>Progres Pelunasan</span>
-                  <span id="amri-paid-pct" class="tabular-nums">0%</span>
+                  <span id="amri-progress-pct" class="tabular-nums">0%</span>
                 </div>
-                <div class="w-full h-3 rounded-full bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-300 overflow-hidden">
-                  <div id="amri-paid-bar" class="h-full bg-[#A8D5FF] border-r-2 border-[#18181B] transition-all duration-500" style="width: 0%"></div>
+                <div class="w-full h-2.5 rounded-full bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 overflow-hidden">
+                  <div id="amri-progress-bar" class="h-full bg-[#A8D5FF] border-r-2 border-[#18181B] transition-all duration-500" style="width: 0%"></div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!--  (15%) - Pastel Pink Neo-Brutalist Card -->
+          <!-- Yana Cantik (15%) - Pastel Pink Neo-Brutalist Card -->
           <div class="nb-card rounded-3xl overflow-hidden">
             <div class="bg-[#FFB3C6] text-[#18181B] px-5 py-4 border-b-2 border-[#18181B] flex items-center justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center font-display font-extrabold text-sm shrink-0">
-                  YE
+                  YC
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <h3 class="font-display text-base font-extrabold truncate"></h3>
+                    <h3 class="font-display text-base font-extrabold truncate">Yana Cantik</h3>
                     <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white border border-[#18181B] shrink-0">15%</span>
                   </div>
                   <p class="text-[11px] font-bold opacity-80">Sisa Hutang (<span class="debt-scope-label">All-Time</span>)</p>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" data-manual-person="" title="Tambah Hutang Manual Yana" class="btn-quick-manual nb-btn bg-white text-[#18181B] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-extrabold">
+                <button type="button" data-manual-person="Yana Cantik" title="Tambah Hutang Manual Yana" class="btn-quick-manual nb-btn bg-white text-[#18181B] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-extrabold">
                   <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
                   <span class="hidden sm:inline">Hutang</span>
                 </button>
-                <button data-pay-person="" class="btn-quick-pay nb-btn-yellow inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold">
+                <button data-pay-person="Yana Cantik" class="btn-quick-pay nb-btn-yellow inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold">
                   <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
                   Bayar
                 </button>
@@ -652,24 +652,24 @@
               </div>
 
               <div class="grid grid-cols-2 gap-2.5 text-xs">
-                <div class="rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-500 p-3">
-                  <span class="text-zinc-500 dark:text-zinc-400 block text-[11px] font-bold">Total Akumulasi</span>
-                  <span id="yana-total-debt" class="font-extrabold tabular-nums text-sm">Rp 0</span>
-                  <span id="yana-debt-breakdown" class="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">Over: Rp 0 + Manual: Rp 0</span>
+                <div class="rounded-2xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-300 p-3">
+                  <p class="text-[11px] font-bold text-zinc-600 dark:text-zinc-400">Total Akumulasi</p>
+                  <p id="yana-total-debt" class="font-extrabold text-sm mt-0.5 tabular-nums">Rp 0</p>
+                  <p id="yana-debt-breakdown" class="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">Over: Rp 0 &bull; Manual: Rp 0</p>
                 </div>
-                <div class="rounded-xl bg-[#A7F3B5] text-[#18181B] border-2 border-[#18181B] p-3">
-                  <span class="block text-[11px] font-bold opacity-80">Sudah Dibayar</span>
-                  <span id="yana-total-paid" class="font-extrabold tabular-nums text-sm">Rp 0</span>
+                <div class="rounded-2xl bg-[#A7F3B5] text-[#18181B] border-2 border-[#18181B] p-3">
+                  <p class="text-[11px] font-bold opacity-80">Sudah Dibayar</p>
+                  <p id="yana-paid-debt" class="font-extrabold text-sm mt-0.5 tabular-nums">Rp 0</p>
                 </div>
               </div>
 
-              <div>
-                <div class="flex justify-between text-[11px] font-extrabold mb-1.5">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-extrabold">
                   <span>Progres Pelunasan</span>
-                  <span id="yana-paid-pct" class="tabular-nums">0%</span>
+                  <span id="yana-progress-pct" class="tabular-nums">0%</span>
                 </div>
-                <div class="w-full h-3 rounded-full bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-300 overflow-hidden">
-                  <div id="yana-paid-bar" class="h-full bg-[#FFB3C6] border-r-2 border-[#18181B] transition-all duration-500" style="width: 0%"></div>
+                <div class="w-full h-2.5 rounded-full bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 overflow-hidden">
+                  <div id="yana-progress-bar" class="h-full bg-[#FFB3C6] border-r-2 border-[#18181B] transition-all duration-500" style="width: 0%"></div>
                 </div>
               </div>
             </div>
@@ -805,7 +805,7 @@
               </span>
               Perbandingan Hutang &amp; Pelunasan
             </h3>
-            <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5">Amri Ganteng (85%) vs  (15%) &bull; <span class="debt-scope-label">All-Time</span></p>
+            <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mt-0.5">Amri Ganteng (85%) vs Yana Cantik (15%) &bull; <span class="debt-scope-label">All-Time</span></p>
           </div>
           <div class="h-60 sm:h-64 w-full relative">
             <canvas id="chart-debt"></canvas>
@@ -917,7 +917,7 @@
               <button data-pay-person="Amri Ganteng" class="btn-quick-pay nb-btn bg-[#A8D5FF] text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
                 + Bayar Amri
               </button>
-              <button data-pay-person="" class="btn-quick-pay nb-btn bg-[#FFB3C6] text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
+              <button data-pay-person="Yana Cantik" class="btn-quick-pay nb-btn bg-[#FFB3C6] text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
                 + Bayar Yana
               </button>
             </div>
@@ -953,7 +953,7 @@
               <button type="button" data-manual-person="Amri Ganteng" class="btn-quick-manual nb-btn bg-[#A8D5FF] text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
                 + Hutang Amri
               </button>
-              <button type="button" data-manual-person="" class="btn-quick-manual nb-btn bg-[#FFB3C6] text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
+              <button type="button" data-manual-person="Yana Cantik" class="btn-quick-manual nb-btn bg-[#FFB3C6] text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
                 + Hutang Yana
               </button>
               <button type="button" data-manual-person="SPLIT_85_15" class="btn-quick-manual nb-btn bg-[#FFD2A6] text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
@@ -1137,7 +1137,7 @@
                 <p id="sim-amri-delta" class="text-[10px] font-bold">+Rp 0 dari input ini</p>
               </div>
               <div class="rounded-xl bg-white border-2 border-[#18181B] p-2">
-                <p class="text-[10px] font-extrabold"> (15%)</p>
+                <p class="text-[10px] font-extrabold">Yana Cantik (15%)</p>
                 <p id="sim-yana-total" class="font-extrabold text-sm">Rp 0</p>
                 <p id="sim-yana-delta" class="text-[10px] font-bold">+Rp 0 dari input ini</p>
               </div>
@@ -1186,7 +1186,7 @@
           <label for="pay-nama" class="block text-xs font-extrabold mb-1.5">Pembayar</label>
           <select id="pay-nama" required class="nb-input w-full px-3.5 py-2.5 rounded-xl text-sm font-extrabold">
             <option value="Amri Ganteng">Amri Ganteng (85%)</option>
-            <option value="">Yana Cantik (15%)</option>
+            <option value="Yana Cantik">Yana Cantik (15%)</option>
           </select>
         </div>
 
@@ -1599,12 +1599,26 @@
         .replace(/'/g, '&#39;');
     }
 
-    // ========================================================================
-    // ENGINE PERHITUNGAN BISNIS (AKURAT 100%)
-    // ========================================================================
-    function calculateDailySplit(dailyTotal) {
-      const total = Math.max(0, Math.round(Number(dailyTotal) || 0));
+    function normalizePersonName(name) {
+      const cleaned = String(name || '').trim();
+      if (cleaned === 'Yana Endut') return YANA_NAME;
+      return cleaned;
+    }
+
+    function normalizePersonRecords(list) {
+      return (Array.isArray(list) ? list : []).map(item => ({
+        ...item,
+        Nama: normalizePersonName(item.Nama)
+      }));
+    }
+
+    function calculateDailySplit(rawTotal) {
+      const total = Math.max(0, Math.round(Number(rawTotal) || 0));
       if (total <= DAILY_LIMIT) {
+        let status = 'empty';
+        if (total > 0) {
+          status = total > DAILY_LIMIT * 0.85 ? 'tight' : 'safe';
+        }
         return {
           total,
           capped: total,
@@ -1612,7 +1626,7 @@
           overbudget: 0,
           amriDebt: 0,
           yanaDebt: 0,
-          status: total === 0 ? 'empty' : (total <= DAILY_LIMIT * 0.85 ? 'safe' : 'tight')
+          status
         };
       }
       const overbudget = total - DAILY_LIMIT;
