@@ -821,11 +821,19 @@
             <div class="sm:col-span-2 flex items-center justify-end">
               <span id="filter-active-date-pill" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FFE156] text-[#18181B] border-2 border-[#18181B] text-xs font-extrabold w-full justify-between">
                 <span id="filter-active-date-text">Tgl</span>
-                <button id="btn-remove-table-date" class="hover:text-rose-600">
+                <button id="btn-remove-table-date" class="hover:text-rose-600" title="Hapus Filter Tanggal">
                   <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 </button>
               </span>
             </div>
+          </div>
+
+          <!-- Banner Info Saat Filter 1 Tanggal Aktif dari Kalender -->
+          <div id="filter-date-banner" class="hidden rounded-2xl bg-[#FFE156] text-[#18181B] border-2 border-[#18181B] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+            <span id="filter-date-banner-text">Sedang memfilter transaksi tanggal tertentu.</span>
+            <button type="button" id="btn-show-all-month-dates" class="nb-btn bg-white text-[#18181B] px-3 py-1 rounded-lg text-[11px] font-extrabold">
+              Tampilkan Semua Tanggal
+            </button>
           </div>
 
           <!-- Mobile Card List -->
@@ -1328,6 +1336,7 @@
       selectedYear: nowDate.getFullYear(),
       selectedMonth: nowDate.getMonth() + 1,
       selectedDate: null,
+      inspectedDate: null,
       debtScope: 'all', // 'all' | 'month'
       activeTab: 'transaksi',
       searchQuery: '',
@@ -1660,7 +1669,9 @@
 
       if (showSkeleton) setLoading(true);
       try {
-        const res = await fetch(getActiveGasUrl(), { method: 'GET' });
+        const baseUrl = getActiveGasUrl();
+        const fetchUrl = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`;
+        const res = await fetch(fetchUrl, { method: 'GET', cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         if (json.status !== 'success') throw new Error(json.message || 'Gagal memuat data');
@@ -1742,6 +1753,9 @@
 
       if (state.selectedDate && !state.selectedDate.startsWith(analytics.monthPrefix)) {
         state.selectedDate = null;
+      }
+      if (state.inspectedDate && !state.inspectedDate.startsWith(analytics.monthPrefix)) {
+        state.inspectedDate = null;
       }
 
       document.getElementById('hero-month-label').textContent = `${MONTH_NAMES[state.selectedMonth - 1]} ${state.selectedYear}`;
@@ -1957,6 +1971,7 @@
         btn.addEventListener('click', () => {
           const clickedDate = btn.getAttribute('data-cal-date');
           state.selectedDate = state.selectedDate === clickedDate ? null : clickedDate;
+          state.inspectedDate = state.selectedDate || clickedDate;
           renderCalendar(lastAnalytics);
           renderSelectedDatePanel(lastAnalytics);
           renderTransaksiLedger(lastAnalytics);
@@ -1966,7 +1981,7 @@
     }
 
     function renderSelectedDatePanel(a) {
-      const targetDate = state.selectedDate || (
+      const targetDate = state.selectedDate || state.inspectedDate || (
         getTodayISO().startsWith(a.monthPrefix)
           ? getTodayISO()
           : (a.monthTransactions[0]?.Tanggal || formatISODate(state.selectedYear, state.selectedMonth, 1))
@@ -2226,8 +2241,9 @@
             x: { grid: { display: false }, ticks: { color: textColor, font: { size: 12, weight: '800' } } },
             y: {
               beginAtZero: true,
+              suggestedMax: 50000,
               grid: { color: gridColor },
-              ticks: { color: textColor, font: { size: 11, weight: '700' }, callback: (v) => formatShortRupiah(v) }
+              ticks: { color: textColor, precision: 0, font: { size: 11, weight: '700' }, callback: (v) => formatShortRupiah(v) }
             }
           }
         }
@@ -2247,14 +2263,21 @@
         return true;
       });
 
-      document.getElementById('count-transaksi').textContent = filtered.length;
+      const totalMonthTx = a.monthTransactions.length;
+      document.getElementById('count-transaksi').textContent =
+        filtered.length === totalMonthTx ? totalMonthTx : `${filtered.length}/${totalMonthTx}`;
 
       const datePill = document.getElementById('filter-active-date-pill');
+      const dateBanner = document.getElementById('filter-date-banner');
       if (state.selectedDate) {
         datePill.classList.remove('hidden');
         document.getElementById('filter-active-date-text').textContent = formatShortDate(state.selectedDate);
+        dateBanner.classList.remove('hidden');
+        document.getElementById('filter-date-banner-text').textContent =
+          `Sedang memfilter khusus tanggal ${formatDisplayDate(state.selectedDate)} (${filtered.length} dari ${totalMonthTx} transaksi bulan ini).`;
       } else {
         datePill.classList.add('hidden');
+        dateBanner.classList.add('hidden');
       }
 
       const tbody = document.getElementById('table-transaksi-body');
@@ -3033,6 +3056,7 @@
       };
       document.getElementById('btn-clear-date-filter').addEventListener('click', clearDateFilter);
       document.getElementById('btn-remove-table-date').addEventListener('click', clearDateFilter);
+      document.getElementById('btn-show-all-month-dates').addEventListener('click', clearDateFilter);
 
       document.getElementById('btn-copy-wa').addEventListener('click', copyWhatsAppSummary);
       document.getElementById('btn-copy-wa-top').addEventListener('click', copyWhatsAppSummary);
@@ -3207,7 +3231,9 @@
             state.selectedMonth = tm;
             syncMonthYearSelectors();
           }
-          state.selectedDate = payload.Tanggal;
+          // Tampilkan detail tanggal di panel inspektor tanpa mengunci filter tabel bulanan
+          state.inspectedDate = payload.Tanggal;
+          state.selectedDate = null;
           closeTransactionModal();
           renderAll();
         } catch (err) {
