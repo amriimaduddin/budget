@@ -517,36 +517,48 @@
       <section id="sec-debt" aria-label="Rincian Hutang Overbudget" class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-display text-lg sm:text-xl font-extrabold">Rincian Hutang Split Overbudget</h2>
-            <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Otomatis dibagi 85% Amri Ganteng &amp; 15% Yana Endut</p>
+            <h2 class="font-display text-lg sm:text-xl font-extrabold">Rincian Hutang Overbudget &amp; Manual</h2>
+            <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Otomatis 85% Amri Ganteng &amp; 15% Yana Endut + tambahan hutang manual</p>
           </div>
-          <!-- All-Time / Bulan Ini Switch -->
-          <div class="inline-flex rounded-xl bg-white dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 shadow-[3px_3px_0px_#18181B] p-1 text-xs font-extrabold">
-            <button data-scope="all" class="btn-debt-scope px-3.5 py-1 rounded-lg transition">All-Time</button>
-            <button data-scope="month" class="btn-debt-scope px-3.5 py-1 rounded-lg transition">Bulan Ini</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-open-manual-debt" class="nb-btn bg-[#FFD2A6] text-[#18181B] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+              Tambah Hutang Manual
+            </button>
+            <!-- All-Time / Bulan Ini Switch -->
+            <div class="inline-flex rounded-xl bg-white dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 shadow-[3px_3px_0px_#18181B] p-1 text-xs font-extrabold">
+              <button data-scope="all" class="btn-debt-scope px-3.5 py-1 rounded-lg transition">All-Time</button>
+              <button data-scope="month" class="btn-debt-scope px-3.5 py-1 rounded-lg transition">Bulan Ini</button>
+            </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <!-- Amri Ganteng (85%) - Pastel Blue Neo-Brutalist Card -->
           <div class="nb-card rounded-3xl overflow-hidden">
-            <div class="bg-[#A8D5FF] text-[#18181B] px-5 py-4 border-b-2 border-[#18181B] flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center font-display font-extrabold text-sm">
+            <div class="bg-[#A8D5FF] text-[#18181B] px-5 py-4 border-b-2 border-[#18181B] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center font-display font-extrabold text-sm shrink-0">
                   AG
                 </div>
-                <div>
+                <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <h3 class="font-display text-base font-extrabold">Amri Ganteng</h3>
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white border border-[#18181B]">85%</span>
+                    <h3 class="font-display text-base font-extrabold truncate">Amri Ganteng</h3>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white border border-[#18181B] shrink-0">85%</span>
                   </div>
                   <p class="text-[11px] font-bold opacity-80">Sisa Hutang (<span class="debt-scope-label">All-Time</span>)</p>
                 </div>
               </div>
-              <button data-pay-person="Amri Ganteng" class="btn-quick-pay nb-btn-yellow inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold">
-                <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
-                Bayar
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-manual-person="Amri Ganteng" title="Tambah Hutang Manual Amri" class="btn-quick-manual nb-btn bg-white text-[#18181B] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-extrabold">
+                  <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                  <span class="hidden sm:inline">Hutang</span>
+                </button>
+                <button data-pay-person="Amri Ganteng" class="btn-quick-pay nb-btn-yellow inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold">
+                  <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                  Bayar
+                </button>
+              </div>
             </div>
 
             <div class="p-5 space-y-4">
@@ -559,6 +571,7 @@
                 <div class="rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-500 p-3">
                   <span class="text-zinc-500 dark:text-zinc-400 block text-[11px] font-bold">Total Akumulasi</span>
                   <span id="amri-total-debt" class="font-extrabold tabular-nums text-sm">Rp 0</span>
+                  <span id="amri-debt-breakdown" class="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">Over: Rp 0 + Manual: Rp 0</span>
                 </div>
                 <div class="rounded-xl bg-[#A7F3B5] text-[#18181B] border-2 border-[#18181B] p-3">
                   <span class="block text-[11px] font-bold opacity-80">Sudah Dibayar</span>
@@ -580,23 +593,29 @@
 
           <!-- Yana Endut (15%) - Pastel Pink Neo-Brutalist Card -->
           <div class="nb-card rounded-3xl overflow-hidden">
-            <div class="bg-[#FFB3C6] text-[#18181B] px-5 py-4 border-b-2 border-[#18181B] flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center font-display font-extrabold text-sm">
+            <div class="bg-[#FFB3C6] text-[#18181B] px-5 py-4 border-b-2 border-[#18181B] flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center font-display font-extrabold text-sm shrink-0">
                   YE
                 </div>
-                <div>
+                <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <h3 class="font-display text-base font-extrabold">Yana Endut</h3>
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white border border-[#18181B]">15%</span>
+                    <h3 class="font-display text-base font-extrabold truncate">Yana Endut</h3>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white border border-[#18181B] shrink-0">15%</span>
                   </div>
                   <p class="text-[11px] font-bold opacity-80">Sisa Hutang (<span class="debt-scope-label">All-Time</span>)</p>
                 </div>
               </div>
-              <button data-pay-person="Yana Endut" class="btn-quick-pay nb-btn-yellow inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold">
-                <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
-                Bayar
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-manual-person="Yana Endut" title="Tambah Hutang Manual Yana" class="btn-quick-manual nb-btn bg-white text-[#18181B] inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-extrabold">
+                  <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                  <span class="hidden sm:inline">Hutang</span>
+                </button>
+                <button data-pay-person="Yana Endut" class="btn-quick-pay nb-btn-yellow inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold">
+                  <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                  Bayar
+                </button>
+              </div>
             </div>
 
             <div class="p-5 space-y-4">
@@ -609,6 +628,7 @@
                 <div class="rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-500 p-3">
                   <span class="text-zinc-500 dark:text-zinc-400 block text-[11px] font-bold">Total Akumulasi</span>
                   <span id="yana-total-debt" class="font-extrabold tabular-nums text-sm">Rp 0</span>
+                  <span id="yana-debt-breakdown" class="block text-[10px] font-bold text-zinc-500 dark:text-zinc-400 mt-0.5 tabular-nums">Over: Rp 0 + Manual: Rp 0</span>
                 </div>
                 <div class="rounded-xl bg-[#A7F3B5] text-[#18181B] border-2 border-[#18181B] p-3">
                   <span class="block text-[11px] font-bold opacity-80">Sudah Dibayar</span>
@@ -771,11 +791,14 @@
       ==================================================================== -->
       <section id="sec-history" aria-label="Riwayat Transaksi" class="nb-card rounded-3xl p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-[#18181B] dark:border-zinc-700">
-          <div class="inline-flex rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 p-1">
-            <button id="tab-btn-transaksi" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B]">
+          <div class="inline-flex flex-wrap rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-200 p-1 gap-1">
+            <button id="tab-btn-transaksi" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B]">
               Transaksi (<span id="count-transaksi">0</span>)
             </button>
-            <button id="tab-btn-pelunasan" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition border-2 border-transparent">
+            <button id="tab-btn-manual-debt" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition border-2 border-transparent">
+              Hutang Manual (<span id="count-manual-debt">0</span>)
+            </button>
+            <button id="tab-btn-pelunasan" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition border-2 border-transparent">
               Pelunasan (<span id="count-pelunasan">0</span>)
             </button>
           </div>
@@ -889,6 +912,45 @@
                 </tr>
               </thead>
               <tbody id="table-pelunasan-body" class="divide-y-2 divide-[#18181B]/15 dark:divide-zinc-700 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: RIWAYAT HUTANG MANUAL -->
+        <div id="tab-panel-manual-debt" class="hidden pt-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-bold text-zinc-600 dark:text-zinc-400">
+              Daftar tambahan hutang manual (<span class="debt-scope-label">All-Time</span>). Otomatis dijumlahkan dengan hutang overbudget harian.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-manual-person="Amri Ganteng" class="btn-quick-manual nb-btn bg-[#A8D5FF] text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
+                + Hutang Amri
+              </button>
+              <button type="button" data-manual-person="Yana Endut" class="btn-quick-manual nb-btn bg-[#FFB3C6] text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
+                + Hutang Yana
+              </button>
+              <button type="button" data-manual-person="SPLIT_85_15" class="btn-quick-manual nb-btn bg-[#FFD2A6] text-[#18181B] text-xs font-extrabold px-3 py-1.5 rounded-xl">
+                + Split 85/15
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Hutang Manual Cards -->
+          <div id="mobile-manual-debt-list" class="md:hidden space-y-3"></div>
+
+          <!-- Desktop Hutang Manual Table -->
+          <div class="hidden md:block overflow-x-auto rounded-2xl border-2 border-[#18181B] dark:border-zinc-300">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#18181B] text-[#FFD2A6] text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-4 font-extrabold">Tanggal</th>
+                  <th class="py-3 px-4 font-extrabold">Pemilik Hutang</th>
+                  <th class="py-3 px-4 font-extrabold">Keterangan</th>
+                  <th class="py-3 px-4 font-extrabold text-right">Nominal Hutang</th>
+                  <th class="py-3 px-4 font-extrabold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-manual-debt-body" class="divide-y-2 divide-[#18181B]/15 dark:divide-zinc-700 text-xs sm:text-sm"></tbody>
             </table>
           </div>
         </div>
@@ -1228,6 +1290,93 @@
   </div>
 
   <!-- ========================================================================
+       MODAL 2C: TAMBAH / EDIT HUTANG MANUAL (PER ORANG ATAU SPLIT 85/15)
+  ======================================================================== -->
+  <div id="modal-manual-debt" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="modal-panel w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl nb-card overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-[#FFD2A6] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 id="modal-manual-debt-title" class="font-display text-base font-extrabold">Tambah Hutang Manual</h3>
+            <span id="modal-manual-debt-edit-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded bg-[#18181B] text-[#FFD2A6]">MODE EDIT</span>
+          </div>
+          <p class="text-xs font-bold opacity-80">Tambahan hutang di luar overbudget otomatis</p>
+        </div>
+        <button id="btn-close-modal-manual-debt" class="w-8 h-8 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-manual-debt" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="manual-debt-id" />
+
+        <div>
+          <label for="manual-debt-nama" class="block text-xs font-extrabold mb-1.5">Dibebankan Ke</label>
+          <select id="manual-debt-nama" required class="nb-input w-full px-3.5 py-2.5 rounded-xl text-sm font-extrabold">
+            <option value="Amri Ganteng">Amri Ganteng</option>
+            <option value="Yana Endut">Yana Endut</option>
+            <option value="SPLIT_85_15" id="opt-manual-split">Split Otomatis (85% Amri / 15% Yana)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="manual-debt-tanggal" class="block text-xs font-extrabold mb-1.5">Tanggal</label>
+          <input id="manual-debt-tanggal" type="date" required class="nb-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold" />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="manual-debt-nominal" class="text-xs font-extrabold">Nominal Hutang (Rp)</label>
+            <div class="flex gap-1">
+              <button type="button" data-md-preset="10000" class="btn-md-preset text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#FFF8E7] text-[#18181B] border border-[#18181B] hover:bg-[#FFE156] transition">+10rb</button>
+              <button type="button" data-md-preset="25000" class="btn-md-preset text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#FFF8E7] text-[#18181B] border border-[#18181B] hover:bg-[#FFE156] transition">+25rb</button>
+              <button type="button" data-md-preset="50000" class="btn-md-preset text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#FFF8E7] text-[#18181B] border border-[#18181B] hover:bg-[#FFE156] transition">+50rb</button>
+              <button type="button" data-md-preset="100000" class="btn-md-preset text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#FFF8E7] text-[#18181B] border border-[#18181B] hover:bg-[#FFE156] transition">+100rb</button>
+            </div>
+          </div>
+          <div class="relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-extrabold text-zinc-500">Rp</span>
+            <input id="manual-debt-nominal" type="text" inputmode="numeric" required placeholder="0" class="nb-input w-full pl-11 pr-4 py-3 rounded-xl text-lg font-extrabold tabular-nums" />
+          </div>
+        </div>
+
+        <!-- Live Preview Split 85/15 (muncul saat memilih Split Otomatis) -->
+        <div id="manual-debt-split-preview" class="hidden rounded-2xl p-3 border-2 border-[#18181B] bg-[#FFF8E7] text-[#18181B] space-y-2 text-xs">
+          <p class="font-extrabold">Preview Pembagian Otomatis:</p>
+          <div class="grid grid-cols-2 gap-2 tabular-nums">
+            <div class="rounded-xl bg-[#A8D5FF] border-2 border-[#18181B] p-2">
+              <p class="text-[10px] font-extrabold">Amri Ganteng (85%)</p>
+              <p id="md-prev-amri" class="font-extrabold text-sm">Rp 0</p>
+            </div>
+            <div class="rounded-xl bg-[#FFB3C6] border-2 border-[#18181B] p-2">
+              <p class="text-[10px] font-extrabold">Yana Endut (15%)</p>
+              <p id="md-prev-yana" class="font-extrabold text-sm">Rp 0</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="manual-debt-keterangan" class="block text-xs font-extrabold mb-1.5">Keterangan / Alasan Hutang</label>
+          <input id="manual-debt-keterangan" type="text" required placeholder="Contoh: Talangin beli galon / bensin / titip belanja" class="nb-input w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold" />
+        </div>
+
+        <div class="pt-1 flex items-center gap-2.5">
+          <button type="button" id="btn-delete-in-manual-debt-modal" class="hidden nb-btn bg-[#FFB3C6] text-[#18181B] px-3.5 py-3 rounded-xl text-xs font-extrabold" title="Hapus Hutang Manual Ini">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="btn-cancel-manual-debt" class="flex-1 nb-btn bg-white dark:bg-zinc-800 py-3 rounded-xl text-sm font-extrabold">
+            Batal
+          </button>
+          <button type="submit" id="btn-submit-manual-debt" class="flex-[2] nb-btn-yellow py-3 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span id="btn-submit-manual-debt-text">Simpan Hutang</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        MODAL 3: KONEKSI GOOGLE SHEETS (AUTO-SAVE & RAPPIKAN KOLOM)
   ======================================================================== -->
   <div id="modal-gsheet" class="modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] p-0 sm:p-4">
@@ -1235,7 +1384,7 @@
       <div class="px-5 py-4 bg-[#A8D5FF] text-[#18181B] border-b-2 border-[#18181B] flex items-center justify-between">
         <div>
           <h3 class="font-display text-base font-extrabold">Koneksi Google Sheets</h3>
-          <p class="text-xs font-bold opacity-80">Otomatis simpan data &amp; rapikan 5 tab GSheet</p>
+          <p class="text-xs font-bold opacity-80">Otomatis simpan data &amp; rapikan 6 tab GSheet</p>
         </div>
         <button id="btn-close-modal-gsheet" class="w-8 h-8 rounded-xl bg-white border-2 border-[#18181B] flex items-center justify-center">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -1246,10 +1395,11 @@
         <div class="rounded-2xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-300 p-3.5 text-xs space-y-1 font-semibold">
           <p class="font-extrabold">Tab yang otomatis dibuat &amp; dirapikan di GSheet:</p>
           <p>&bull; <strong>Transaksi</strong> (Format Rupiah, zebra striping, urut tanggal)</p>
+          <p>&bull; <strong>Hutang_Manual</strong> (Tambahan hutang manual per orang / split)</p>
           <p>&bull; <strong>Pelunasan</strong> (Riwayat bayar hutang rapi)</p>
           <p>&bull; <strong>Saldo_Bulanan</strong> (Saldo awal tiap bulan, reset otomatis tiap bulan)</p>
           <p>&bull; <strong>Rekap_Harian</strong> (Agregasi per hari + total all-time)</p>
-          <p>&bull; <strong>Ringkasan_Hutang</strong> (Saldo aktif Amri 85% &amp; Yana 15%)</p>
+          <p>&bull; <strong>Ringkasan_Hutang</strong> (Gabungan overbudget + manual Amri &amp; Yana)</p>
         </div>
 
         <div>
@@ -1333,6 +1483,7 @@
       transactions: [],
       payments: [],
       monthlySaldos: [],
+      manualDebts: [],
       selectedYear: nowDate.getFullYear(),
       selectedMonth: nowDate.getMonth() + 1,
       selectedDate: null,
@@ -1482,11 +1633,27 @@
 
       const allDailyMap = aggregateByDate(state.transactions);
 
-      let allTimeAmriDebt = 0;
-      let allTimeYanaDebt = 0;
+      let allTimeAmriOverDebt = 0;
+      let allTimeYanaOverDebt = 0;
       for (const dateKey of Object.keys(allDailyMap)) {
-        allTimeAmriDebt += allDailyMap[dateKey].amriDebt;
-        allTimeYanaDebt += allDailyMap[dateKey].yanaDebt;
+        allTimeAmriOverDebt += allDailyMap[dateKey].amriDebt;
+        allTimeYanaOverDebt += allDailyMap[dateKey].yanaDebt;
+      }
+
+      let allTimeAmriManualDebt = 0;
+      let allTimeYanaManualDebt = 0;
+      let monthAmriManualDebt = 0;
+      let monthYanaManualDebt = 0;
+      for (const md of state.manualDebts) {
+        const nom = Math.round(Number(md.Nominal) || 0);
+        const isCurrentMonth = String(md.Tanggal || '').startsWith(monthPrefix);
+        if (md.Nama === AMRI_NAME) {
+          allTimeAmriManualDebt += nom;
+          if (isCurrentMonth) monthAmriManualDebt += nom;
+        } else if (md.Nama === YANA_NAME) {
+          allTimeYanaManualDebt += nom;
+          if (isCurrentMonth) monthYanaManualDebt += nom;
+        }
       }
 
       let allTimeAmriPaid = 0;
@@ -1514,25 +1681,21 @@
         .filter(p => String(p.Tanggal || '').startsWith(monthPrefix))
         .sort((a, b) => b.Tanggal.localeCompare(a.Tanggal));
 
+      const monthManualDebts = state.manualDebts
+        .filter(m => String(m.Tanggal || '').startsWith(monthPrefix))
+        .sort((a, b) => (b.Tanggal.localeCompare(a.Tanggal)) || String(b.Created_At || '').localeCompare(String(a.Created_At || '')));
+
       const monthDailyList = [];
       let monthCappedUsed = 0;
       let monthGrossTotal = 0;
       let monthOverbudget = 0;
       let monthOverDays = 0;
-      let monthAmriDebt = 0;
-      let monthYanaDebt = 0;
+      let monthAmriOverDebt = 0;
+      let monthYanaOverDebt = 0;
 
-      const categoryTotals = {
-        'Sarapan': 0,
-        'Makan Siang': 0,
-        'Makan Malam': 0,
-        'Jajan/Kopi': 0,
-        'Belanja Bahan': 0,
-        'Delivery/Online': 0
-      };
-
+      const categoryTotals = {};
       for (const tx of monthTransactions) {
-        const cat = tx.Kategori || 'Makan Siang';
+        const cat = tx.Kategori || 'Lainnya';
         categoryTotals[cat] = (categoryTotals[cat] || 0) + Math.round(Number(tx.Nominal) || 0);
       }
 
@@ -1548,8 +1711,8 @@
         monthCappedUsed += dayObj.capped;
         monthGrossTotal += dayObj.total;
         monthOverbudget += dayObj.overbudget;
-        monthAmriDebt += dayObj.amriDebt;
-        monthYanaDebt += dayObj.yanaDebt;
+        monthAmriOverDebt += dayObj.amriDebt;
+        monthYanaOverDebt += dayObj.yanaDebt;
         if (dayObj.overbudget > 0) monthOverDays++;
 
         if (dayObj.total > 0) {
@@ -1614,6 +1777,11 @@
       const monthlySaldoNote = saldoRecord ? (saldoRecord.Catatan || '') : '';
       const sisaSaldo = hasMonthlySaldo ? (monthlySaldo - monthCappedUsed) : 0;
 
+      const allTimeAmriTotal = allTimeAmriOverDebt + allTimeAmriManualDebt;
+      const allTimeYanaTotal = allTimeYanaOverDebt + allTimeYanaManualDebt;
+      const monthAmriTotal = monthAmriOverDebt + monthAmriManualDebt;
+      const monthYanaTotal = monthYanaOverDebt + monthYanaManualDebt;
+
       return {
         monthPrefix,
         daysInMonth,
@@ -1626,6 +1794,7 @@
         monthDailyList,
         monthTransactions,
         monthPayments,
+        monthManualDebts,
         monthCappedUsed,
         monthGrossTotal,
         monthOverbudget,
@@ -1642,20 +1811,28 @@
         todayDayObj,
         debt: {
           all: {
-            amriTotal: allTimeAmriDebt,
+            amriOver: allTimeAmriOverDebt,
+            amriManual: allTimeAmriManualDebt,
+            amriTotal: allTimeAmriTotal,
             amriPaid: allTimeAmriPaid,
-            amriActive: Math.max(0, allTimeAmriDebt - allTimeAmriPaid),
-            yanaTotal: allTimeYanaDebt,
+            amriActive: Math.max(0, allTimeAmriTotal - allTimeAmriPaid),
+            yanaOver: allTimeYanaOverDebt,
+            yanaManual: allTimeYanaManualDebt,
+            yanaTotal: allTimeYanaTotal,
             yanaPaid: allTimeYanaPaid,
-            yanaActive: Math.max(0, allTimeYanaDebt - allTimeYanaPaid)
+            yanaActive: Math.max(0, allTimeYanaTotal - allTimeYanaPaid)
           },
           month: {
-            amriTotal: monthAmriDebt,
+            amriOver: monthAmriOverDebt,
+            amriManual: monthAmriManualDebt,
+            amriTotal: monthAmriTotal,
             amriPaid: monthAmriPaid,
-            amriActive: Math.max(0, monthAmriDebt - monthAmriPaid),
-            yanaTotal: monthYanaDebt,
+            amriActive: Math.max(0, monthAmriTotal - monthAmriPaid),
+            yanaOver: monthYanaOverDebt,
+            yanaManual: monthYanaManualDebt,
+            yanaTotal: monthYanaTotal,
             yanaPaid: monthYanaPaid,
-            yanaActive: Math.max(0, monthYanaDebt - monthYanaPaid)
+            yanaActive: Math.max(0, monthYanaTotal - monthYanaPaid)
           }
         }
       };
@@ -1678,6 +1855,7 @@
         state.transactions = (json.data && json.data.transaksi) || [];
         state.payments = (json.data && json.data.pelunasan) || [];
         state.monthlySaldos = (json.data && json.data.saldo_bulanan) || [];
+        state.manualDebts = (json.data && json.data.hutang_manual) || [];
         state.isConnected = true;
         updateConnectionBadge('live');
         renderAll();
@@ -1709,6 +1887,9 @@
         state.payments = json.data.pelunasan || [];
         if (Array.isArray(json.data.saldo_bulanan)) {
           state.monthlySaldos = json.data.saldo_bulanan;
+        }
+        if (Array.isArray(json.data.hutang_manual)) {
+          state.manualDebts = json.data.hutang_manual;
         }
       }
       state.isConnected = true;
@@ -1766,6 +1947,7 @@
       renderSelectedDatePanel(analytics);
       renderCharts(analytics);
       renderTransaksiLedger(analytics);
+      renderManualDebtLedger(analytics);
       renderPelunasanLedger(analytics);
       updateScopeButtons();
 
@@ -1831,8 +2013,8 @@
       // Card 2: Overbudget Bulan Ini
       document.getElementById('kpi-month-overbudget').textContent = formatRupiah(a.monthOverbudget);
       document.getElementById('kpi-over-days-badge').textContent = `${a.monthOverDays} Hari`;
-      document.getElementById('kpi-month-amri-share').textContent = formatShortRupiah(a.debt.month.amriTotal);
-      document.getElementById('kpi-month-yana-share').textContent = formatShortRupiah(a.debt.month.yanaTotal);
+      document.getElementById('kpi-month-amri-share').textContent = formatShortRupiah(a.debt.month.amriOver);
+      document.getElementById('kpi-month-yana-share').textContent = formatShortRupiah(a.debt.month.yanaOver);
 
       // Card 3 + Split Cards
       const d = state.debtScope === 'month' ? a.debt.month : a.debt.all;
@@ -1849,6 +2031,7 @@
       const amriPct = d.amriTotal > 0 ? Math.min(100, Math.round((d.amriPaid / d.amriTotal) * 100)) : (d.amriActive === 0 ? 100 : 0);
       document.getElementById('amri-active-debt').textContent = formatRupiah(d.amriActive);
       document.getElementById('amri-total-debt').textContent = formatRupiah(d.amriTotal);
+      document.getElementById('amri-debt-breakdown').textContent = `Over: ${formatShortRupiah(d.amriOver)} + Manual: ${formatShortRupiah(d.amriManual)}`;
       document.getElementById('amri-total-paid').textContent = formatRupiah(d.amriPaid);
       document.getElementById('amri-paid-pct').textContent = `${amriPct}%`;
       document.getElementById('amri-paid-bar').style.width = `${amriPct}%`;
@@ -1861,6 +2044,7 @@
       const yanaPct = d.yanaTotal > 0 ? Math.min(100, Math.round((d.yanaPaid / d.yanaTotal) * 100)) : (d.yanaActive === 0 ? 100 : 0);
       document.getElementById('yana-active-debt').textContent = formatRupiah(d.yanaActive);
       document.getElementById('yana-total-debt').textContent = formatRupiah(d.yanaTotal);
+      document.getElementById('yana-debt-breakdown').textContent = `Over: ${formatShortRupiah(d.yanaOver)} + Manual: ${formatShortRupiah(d.yanaManual)}`;
       document.getElementById('yana-total-paid').textContent = formatRupiah(d.yanaPaid);
       document.getElementById('yana-paid-pct').textContent = `${yanaPct}%`;
       document.getElementById('yana-paid-bar').style.width = `${yanaPct}%`;
@@ -2460,6 +2644,111 @@
       bindPaymentActionButtons(mobileList);
     }
 
+    function renderManualDebtLedger(a) {
+      const list = state.debtScope === 'month'
+        ? a.monthManualDebts
+        : [...state.manualDebts].sort((x, y) => String(y.Tanggal || '').localeCompare(String(x.Tanggal || '')) || String(y.Created_At || '').localeCompare(String(x.Created_At || '')));
+
+      document.getElementById('count-manual-debt').textContent = list.length;
+
+      const tbody = document.getElementById('table-manual-debt-body');
+      const mobileList = document.getElementById('mobile-manual-debt-list');
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-zinc-500 text-xs font-bold">Belum ada tambahan hutang manual pada periode ini.</td></tr>`;
+        mobileList.innerHTML = `<div class="py-8 text-center text-zinc-500 text-xs font-bold rounded-2xl border-2 border-dashed border-[#18181B]/30">Belum ada hutang manual.</div>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((m, idx) => {
+        const isAmri = m.Nama === AMRI_NAME;
+        const nameBadge = isAmri
+          ? `<span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#A8D5FF] text-[#18181B] border border-[#18181B]">Amri Ganteng</span>`
+          : `<span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#FFB3C6] text-[#18181B] border border-[#18181B]">Yana Endut</span>`;
+        const rowBg = idx % 2 === 0 ? '' : 'bg-[#FFF8E7]/60 dark:bg-zinc-800/40';
+
+        return `
+          <tr class="${rowBg} hover:bg-[#FFD2A6]/25 transition">
+            <td class="py-3 px-4 whitespace-nowrap font-extrabold">${formatDisplayDate(m.Tanggal)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${nameBadge}</td>
+            <td class="py-3 px-4 font-semibold">${escapeHtml(m.Keterangan || '-')}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-right font-extrabold tabular-nums text-rose-600 dark:text-[#FF6B9E]">+${formatRupiah(m.Nominal)}</td>
+            <td class="py-3 px-4 whitespace-nowrap text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button data-edit-md-id="${escapeHtml(m.ID)}" class="btn-edit-md nb-btn bg-[#A8D5FF] text-[#18181B] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold">
+                  <i data-lucide="pencil" class="w-3 h-3"></i>
+                  Edit
+                </button>
+                <button data-del-md-id="${escapeHtml(m.ID)}" class="btn-del-md nb-btn bg-[#FFB3C6] text-[#18181B] p-1.5 rounded-lg" title="Hapus Hutang Manual">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileList.innerHTML = list.map(m => {
+        const isAmri = m.Nama === AMRI_NAME;
+        const nameBadge = isAmri
+          ? `<span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-[#A8D5FF] text-[#18181B] border border-[#18181B]">Amri Ganteng</span>`
+          : `<span class="px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold bg-[#FFB3C6] text-[#18181B] border border-[#18181B]">Yana Endut</span>`;
+
+        return `
+          <div class="rounded-2xl bg-[#FFF8E7] dark:bg-zinc-800 border-2 border-[#18181B] dark:border-zinc-300 shadow-[3px_3px_0px_#18181B] p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  ${nameBadge}
+                  <span class="text-[11px] font-bold text-zinc-500 dark:text-zinc-400">${formatShortDate(m.Tanggal)}</span>
+                </div>
+                <p class="text-xs font-bold mt-1.5">${escapeHtml(m.Keterangan || '-')}</p>
+              </div>
+              <p class="text-sm font-extrabold tabular-nums text-rose-600 dark:text-[#FF6B9E] shrink-0">+${formatRupiah(m.Nominal)}</p>
+            </div>
+            <div class="flex justify-end gap-1.5 pt-2 border-t-2 border-[#18181B]/15 dark:border-zinc-700">
+              <button data-edit-md-id="${escapeHtml(m.ID)}" class="btn-edit-md nb-btn bg-[#A8D5FF] text-[#18181B] inline-flex items-center gap-1 px-3 py-1 rounded-lg text-[11px] font-extrabold">
+                <i data-lucide="pencil" class="w-3 h-3"></i>
+                Edit
+              </button>
+              <button data-del-md-id="${escapeHtml(m.ID)}" class="btn-del-md nb-btn bg-[#FFB3C6] text-[#18181B] px-2.5 py-1 rounded-lg text-[11px] font-extrabold">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      bindManualDebtActionButtons(tbody);
+      bindManualDebtActionButtons(mobileList);
+    }
+
+    function bindManualDebtActionButtons(container) {
+      container.querySelectorAll('.btn-edit-md').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-edit-md-id');
+          const md = state.manualDebts.find(item => item.ID === id);
+          if (md) openManualDebtModal(md.Nama, md);
+        });
+      });
+
+      container.querySelectorAll('.btn-del-md').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-del-md-id');
+          const md = state.manualDebts.find(item => item.ID === id);
+          openConfirmModal(
+            'Hapus Hutang Manual?',
+            md ? `Hutang manual ${md.Nama} sebesar ${formatRupiah(md.Nominal)} ("${md.Keterangan}") akan dihapus & total hutang dihitung ulang.` : 'Hutang manual akan dihapus.',
+            async () => {
+              await sendPostAction('delete_manual_debt', { id });
+              showToast('Hutang manual dihapus & GSheet diperbarui.', 'success');
+              renderAll();
+            }
+          );
+        });
+      });
+    }
+
     function bindTransactionActionButtons(container) {
       container.querySelectorAll('.btn-edit-tx').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2727,6 +3016,65 @@
       document.getElementById('modal-saldo').classList.remove('open');
     }
 
+    function openManualDebtModal(defaultTarget = AMRI_NAME, editItem = null) {
+      const modal = document.getElementById('modal-manual-debt');
+      document.getElementById('form-manual-debt').reset();
+
+      const editBadge = document.getElementById('modal-manual-debt-edit-badge');
+      const delBtn = document.getElementById('btn-delete-in-manual-debt-modal');
+      const splitOpt = document.getElementById('opt-manual-split');
+
+      if (editItem) {
+        document.getElementById('modal-manual-debt-title').textContent = 'Edit Hutang Manual';
+        document.getElementById('btn-submit-manual-debt-text').textContent = 'Simpan Perubahan';
+        editBadge.classList.remove('hidden');
+        delBtn.classList.remove('hidden');
+        splitOpt.hidden = true;
+        splitOpt.disabled = true;
+
+        document.getElementById('manual-debt-id').value = editItem.ID;
+        document.getElementById('manual-debt-nama').value = editItem.Nama;
+        document.getElementById('manual-debt-tanggal').value = editItem.Tanggal;
+        document.getElementById('manual-debt-nominal').value = formatRupiahInputString(editItem.Nominal);
+        document.getElementById('manual-debt-keterangan').value = editItem.Keterangan || '';
+      } else {
+        document.getElementById('modal-manual-debt-title').textContent = 'Tambah Hutang Manual';
+        document.getElementById('btn-submit-manual-debt-text').textContent = 'Simpan Hutang';
+        editBadge.classList.add('hidden');
+        delBtn.classList.add('hidden');
+        splitOpt.hidden = false;
+        splitOpt.disabled = false;
+
+        document.getElementById('manual-debt-id').value = '';
+        document.getElementById('manual-debt-nama').value = defaultTarget || AMRI_NAME;
+        document.getElementById('manual-debt-tanggal').value = getTodayISO();
+      }
+
+      updateManualDebtSplitPreview();
+      modal.classList.add('open');
+      lucide.createIcons();
+      setTimeout(() => document.getElementById('manual-debt-nominal').focus(), 180);
+    }
+
+    function updateManualDebtSplitPreview() {
+      const target = document.getElementById('manual-debt-nama').value;
+      const previewEl = document.getElementById('manual-debt-split-preview');
+      if (target === 'SPLIT_85_15') {
+        const nom = parseRupiahInput(document.getElementById('manual-debt-nominal').value);
+        const amriShare = Math.round(nom * AMRI_RATIO);
+        const yanaShare = nom - amriShare;
+        document.getElementById('md-prev-amri').textContent = formatRupiah(amriShare);
+        document.getElementById('md-prev-yana').textContent = formatRupiah(yanaShare);
+        previewEl.classList.remove('hidden');
+      } else {
+        previewEl.classList.add('hidden');
+      }
+    }
+
+    function closeManualDebtModal() {
+      document.getElementById('modal-manual-debt').classList.remove('open');
+    }
+
     function openGsheetModal() {
       document.getElementById('gsheet-url-input').value = getActiveGasUrl();
       document.getElementById('modal-gsheet').classList.add('open');
@@ -2770,13 +3118,15 @@
         `🔥 *Streak Aman:* ${a.currentStreak} hari berturut-turut`,
         `──────────────────────`,
         `👨 *HUTANG AMRI GANTENG (85%)*`,
-        `• Overbudget Bln Ini: ${formatRupiah(a.debt.month.amriTotal)}`,
+        `• Overbudget Bln Ini: ${formatRupiah(a.debt.month.amriOver)}`,
+        a.debt.all.amriManual > 0 ? `• Hutang Manual (All-Time): ${formatRupiah(a.debt.all.amriManual)}` : '',
         `• Total All-Time: ${formatRupiah(a.debt.all.amriTotal)}`,
         `• Sudah Dibayar: ${formatRupiah(a.debt.all.amriPaid)}`,
         `• *Sisa Hutang Aktif:* ${formatRupiah(a.debt.all.amriActive)}`,
         ``,
         `👩 *HUTANG YANA ENDUT (15%)*`,
-        `• Overbudget Bln Ini: ${formatRupiah(a.debt.month.yanaTotal)}`,
+        `• Overbudget Bln Ini: ${formatRupiah(a.debt.month.yanaOver)}`,
+        a.debt.all.yanaManual > 0 ? `• Hutang Manual (All-Time): ${formatRupiah(a.debt.all.yanaManual)}` : '',
         `• Total All-Time: ${formatRupiah(a.debt.all.yanaTotal)}`,
         `• Sudah Dibayar: ${formatRupiah(a.debt.all.yanaPaid)}`,
         `• *Sisa Hutang Aktif:* ${formatRupiah(a.debt.all.yanaActive)}`,
@@ -2914,24 +3264,19 @@
 
     function switchTab(tabName) {
       state.activeTab = tabName;
-      const btnTx = document.getElementById('tab-btn-transaksi');
-      const btnPay = document.getElementById('tab-btn-pelunasan');
-      const panelTx = document.getElementById('tab-panel-transaksi');
-      const panelPay = document.getElementById('tab-panel-pelunasan');
+      const tabs = {
+        'transaksi': { btn: document.getElementById('tab-btn-transaksi'), panel: document.getElementById('tab-panel-transaksi') },
+        'manual-debt': { btn: document.getElementById('tab-btn-manual-debt'), panel: document.getElementById('tab-panel-manual-debt') },
+        'pelunasan': { btn: document.getElementById('tab-btn-pelunasan'), panel: document.getElementById('tab-panel-pelunasan') }
+      };
 
-      const activeCls = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B]';
-      const inactiveCls = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition border-2 border-transparent opacity-70 hover:opacity-100';
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition bg-[#FFE156] text-[#18181B] border-2 border-[#18181B]';
+      const inactiveCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold transition border-2 border-transparent opacity-70 hover:opacity-100';
 
-      if (tabName === 'transaksi') {
-        btnTx.className = activeCls;
-        btnPay.className = inactiveCls;
-        panelTx.classList.remove('hidden');
-        panelPay.classList.add('hidden');
-      } else {
-        btnPay.className = activeCls;
-        btnTx.className = inactiveCls;
-        panelPay.classList.remove('hidden');
-        panelTx.classList.add('hidden');
+      for (const [key, entry] of Object.entries(tabs)) {
+        const isActive = key === tabName;
+        entry.btn.className = isActive ? activeCls : inactiveCls;
+        entry.panel.classList.toggle('hidden', !isActive);
       }
     }
 
@@ -3029,7 +3374,94 @@
       });
 
       document.getElementById('tab-btn-transaksi').addEventListener('click', () => switchTab('transaksi'));
+      document.getElementById('tab-btn-manual-debt').addEventListener('click', () => switchTab('manual-debt'));
       document.getElementById('tab-btn-pelunasan').addEventListener('click', () => switchTab('pelunasan'));
+
+      // Manual Debt Modal Triggers & Events
+      document.getElementById('btn-open-manual-debt').addEventListener('click', () => openManualDebtModal(AMRI_NAME));
+      document.querySelectorAll('.btn-quick-manual').forEach(btn => {
+        btn.addEventListener('click', () => openManualDebtModal(btn.getAttribute('data-manual-person')));
+      });
+      document.getElementById('btn-close-modal-manual-debt').addEventListener('click', closeManualDebtModal);
+      document.getElementById('btn-cancel-manual-debt').addEventListener('click', closeManualDebtModal);
+      document.getElementById('modal-manual-debt').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-manual-debt') closeManualDebtModal();
+      });
+
+      const mdNominalEl = document.getElementById('manual-debt-nominal');
+      mdNominalEl.addEventListener('input', (e) => {
+        e.target.value = formatRupiahInputString(e.target.value);
+        updateManualDebtSplitPreview();
+      });
+      document.getElementById('manual-debt-nama').addEventListener('change', updateManualDebtSplitPreview);
+
+      document.querySelectorAll('.btn-md-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const addVal = Number(btn.getAttribute('data-md-preset')) || 0;
+          mdNominalEl.value = formatRupiahInputString(parseRupiahInput(mdNominalEl.value) + addVal);
+          updateManualDebtSplitPreview();
+        });
+      });
+
+      document.getElementById('btn-delete-in-manual-debt-modal').addEventListener('click', () => {
+        const id = document.getElementById('manual-debt-id').value;
+        if (!id) return;
+        const md = state.manualDebts.find(item => item.ID === id);
+        closeManualDebtModal();
+        openConfirmModal(
+          'Hapus Hutang Manual?',
+          md ? `Hutang manual ${md.Nama} sebesar ${formatRupiah(md.Nominal)} akan dihapus.` : 'Hutang manual akan dihapus.',
+          async () => {
+            await sendPostAction('delete_manual_debt', { id });
+            showToast('Hutang manual dihapus & GSheet diperbarui.', 'success');
+            renderAll();
+          }
+        );
+      });
+
+      document.getElementById('form-manual-debt').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('btn-submit-manual-debt');
+        const id = document.getElementById('manual-debt-id').value;
+        const nominal = parseRupiahInput(mdNominalEl.value);
+
+        if (nominal <= 0) {
+          showToast('Nominal hutang manual harus lebih dari Rp 0.', 'error');
+          return;
+        }
+
+        const payload = {
+          Tanggal: document.getElementById('manual-debt-tanggal').value,
+          Nama: document.getElementById('manual-debt-nama').value,
+          Nominal: nominal,
+          Keterangan: document.getElementById('manual-debt-keterangan').value.trim()
+        };
+
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-70');
+        try {
+          if (id) {
+            await sendPostAction('update_manual_debt', { data: { ID: id, ...payload } });
+            showToast(`Hutang manual ${payload.Nama} diperbarui di Google Sheets!`, 'success');
+          } else {
+            await sendPostAction('add_manual_debt', { data: payload });
+            const label = payload.Nama === 'SPLIT_85_15' ? 'Split 85% / 15%' : payload.Nama;
+            showToast(`Hutang manual ${label} (${formatRupiah(nominal)}) tersimpan di GSheet!`, 'success');
+          }
+          closeManualDebtModal();
+          renderAll();
+        } catch (err) {
+          const msg = String(err.message || '');
+          if (msg.includes('add_manual_debt') || msg.includes('update_manual_debt')) {
+            showToast('Update & re-deploy Code.gs (New version) terlebih dahulu agar tab Hutang_Manual aktif.', 'error');
+          } else {
+            showToast('Gagal menyimpan hutang manual: ' + msg, 'error');
+          }
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-70');
+        }
+      });
 
       document.getElementById('filter-search').addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
