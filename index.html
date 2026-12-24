@@ -3,8 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="color-scheme" content="light" id="meta-color-scheme" />
+  <meta name="color-scheme" content="only light" id="meta-color-scheme" />
+  <meta name="theme-color" content="#FFF8E7" id="meta-theme-color" />
   <title>FOOD TRACKER — Catatan Budget Makan &amp; Split Overbudget</title>
+
+  <!-- Kunci Mode Terang sebagai default persis seperti di laptop sebelum halaman dirender -->
+  <script>
+    (function () {
+      try {
+        localStorage.removeItem('foodbudget_theme_nb_v1');
+        var savedTheme = localStorage.getItem('foodbudget_theme_nb_v2');
+        var isDark = savedTheme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        var ms = document.getElementById('meta-color-scheme');
+        if (ms) ms.setAttribute('content', isDark ? 'dark' : 'only light');
+        var mt = document.getElementById('meta-theme-color');
+        if (mt) mt.setAttribute('content', isDark ? '#141418' : '#FFF8E7');
+      } catch (e) {}
+    })();
+  </script>
 
   <!-- Fonts: Plus Jakarta Sans & Inter (Bold Neo-Brutalist Typography) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -52,7 +70,7 @@
 
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: only light;
       --nb-bg: #FFF8E7;
       --nb-surface: #FFFFFF;
       --nb-border: #18181B;
@@ -73,6 +91,32 @@
 
     html, body {
       overflow-x: clip;
+    }
+
+    /* Safeguard mutlak Mode Terang di iPhone/Android agar identik 100% dengan Laptop */
+    html:not(.dark) {
+      color-scheme: only light;
+      background-color: #FFF8E7;
+    }
+    html:not(.dark) body {
+      background-color: #FFF8E7 !important;
+      color: #18181B !important;
+    }
+    html:not(.dark) .nb-card,
+    html:not(.dark) .nb-card-sm {
+      background-color: #FFFFFF !important;
+      border-color: #18181B !important;
+      color: #18181B !important;
+    }
+    html:not(.dark) .nb-input {
+      background-color: #FFFFFF !important;
+      border-color: #18181B !important;
+      color: #18181B !important;
+    }
+    html:not(.dark) nav[aria-label="Navigasi Mobile"] {
+      background-color: #FFFFFF !important;
+      border-color: #18181B !important;
+      color: #18181B !important;
     }
 
     body {
@@ -259,37 +303,37 @@
        FLOATING NEO-BRUTALIST NAVBAR (MATCHING FINANCIAL TRACKER TOP BAR)
   ======================================================================== -->
   <header class="sticky top-0 z-40 pt-2.5 sm:pt-3 px-3 sm:px-6">
-    <div class="max-w-6xl mx-auto nb-card rounded-2xl px-3 sm:px-5 py-2.5 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto nb-card rounded-2xl px-3 sm:px-4 py-2.5 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-2">
       <!-- Brand Identity -->
       <a href="#sec-dashboard" class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0 text-[#18181B] dark:text-zinc-100">
-        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-[#A7F3B5] border-2 border-[#18181B] flex items-center justify-center shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#A7F3B5] border-2 border-[#18181B] flex items-center justify-center shrink-0">
           <i data-lucide="utensils-crossed" class="w-4 h-4 sm:w-5 sm:h-5 text-[#18181B] stroke-[2.5]"></i>
         </div>
         <div class="leading-tight min-w-0">
           <div class="flex items-center gap-1.5 sm:gap-2">
-            <span class="font-display font-extrabold text-[11px] sm:text-sm tracking-[0.1em] sm:tracking-[0.16em] uppercase whitespace-nowrap">
+            <span class="font-display font-extrabold text-[11px] sm:text-xs xl:text-sm tracking-[0.1em] sm:tracking-[0.14em] uppercase whitespace-nowrap">
               FOOD TRACKER
             </span>
             <button type="button" id="connection-badge" title="Status Koneksi Google Sheets" class="text-[9px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md border-2 border-[#18181B] bg-[#A7F3B5] text-[#18181B] cursor-pointer whitespace-nowrap shrink-0">LIVE</button>
           </div>
-          <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 hidden sm:block">
+          <p class="text-[10px] font-semibold text-zinc-500 dark:text-zinc-400 hidden xl:block whitespace-nowrap">
             Catatan budget makan &bull; 80rb/hari
           </p>
         </div>
       </a>
 
       <!-- Desktop Nav Links -->
-      <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-1 text-xs font-extrabold text-[#18181B] dark:text-zinc-100">
-        <a href="#sec-dashboard" class="px-3 py-1.5 rounded-lg hover:bg-[#FFE156] hover:text-[#18181B] transition whitespace-nowrap">Dashboard</a>
-        <a href="#sec-debt" class="px-3 py-1.5 rounded-lg hover:bg-[#A8D5FF] hover:text-[#18181B] transition whitespace-nowrap">Hutang Split</a>
-        <a href="#sec-calendar" class="px-3 py-1.5 rounded-lg hover:bg-[#A7F3B5] hover:text-[#18181B] transition whitespace-nowrap">Kalender</a>
-        <a href="#sec-analytics" class="px-3 py-1.5 rounded-lg hover:bg-[#FFB3C6] hover:text-[#18181B] transition whitespace-nowrap">Grafik</a>
-        <a href="#sec-history" class="px-3 py-1.5 rounded-lg hover:bg-[#FFD2A6] hover:text-[#18181B] transition whitespace-nowrap">Riwayat</a>
-        <button type="button" id="btn-nav-kuliner" class="px-3 py-1.5 rounded-lg bg-[#FFE156]/60 dark:bg-zinc-800 hover:bg-[#FFE156] hover:text-[#18181B] transition whitespace-nowrap cursor-pointer">Makan di Mana?</button>
+      <nav aria-label="Navigasi Utama" class="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[11px] xl:text-xs font-extrabold text-[#18181B] dark:text-zinc-100">
+        <a href="#sec-dashboard" class="px-2 xl:px-2.5 py-1.5 rounded-lg hover:bg-[#FFE156] hover:text-[#18181B] transition whitespace-nowrap">Dashboard</a>
+        <a href="#sec-debt" class="px-2 xl:px-2.5 py-1.5 rounded-lg hover:bg-[#A8D5FF] hover:text-[#18181B] transition whitespace-nowrap">Hutang Split</a>
+        <a href="#sec-calendar" class="px-2 xl:px-2.5 py-1.5 rounded-lg hover:bg-[#A7F3B5] hover:text-[#18181B] transition whitespace-nowrap">Kalender</a>
+        <a href="#sec-analytics" class="px-2 xl:px-2.5 py-1.5 rounded-lg hover:bg-[#FFB3C6] hover:text-[#18181B] transition whitespace-nowrap">Grafik</a>
+        <a href="#sec-history" class="px-2 xl:px-2.5 py-1.5 rounded-lg hover:bg-[#FFD2A6] hover:text-[#18181B] transition whitespace-nowrap">Riwayat</a>
+        <button type="button" id="btn-nav-kuliner" class="px-2 xl:px-2.5 py-1.5 rounded-lg bg-[#FFE156]/70 dark:bg-zinc-800 hover:bg-[#FFE156] hover:text-[#18181B] transition whitespace-nowrap cursor-pointer">Makan di Mana?</button>
       </nav>
 
       <!-- Utility Action Buttons (Row 1 kanan di HP, paling kanan di Desktop) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 md:order-4">
+      <div class="flex items-center gap-1.5 shrink-0 md:order-4">
         <button id="btn-refresh" title="Sinkronkan Google Sheets" class="nb-btn p-1.5 sm:p-2 rounded-xl bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5" id="icon-refresh"></i>
         </button>
@@ -298,25 +342,25 @@
           <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
         </button>
 
-        <button id="btn-theme-toggle" title="Ganti Tema Cream / Dark" class="nb-btn p-1.5 sm:p-2 rounded-xl bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100">
+        <button id="btn-theme-toggle" title="Ganti Tema Terang / Gelap" class="nb-btn p-1.5 sm:p-2 rounded-xl bg-white dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100">
           <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:block text-[#FFE156]"></i>
           <i data-lucide="moon" class="w-3.5 h-3.5 block dark:hidden text-[#18181B]"></i>
         </button>
 
-        <button id="btn-open-add-desktop" class="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl nb-btn-yellow text-xs font-extrabold">
-          Catat Makan
+        <button id="btn-open-add-desktop" class="hidden md:inline-flex items-center gap-1.5 px-3 xl:px-3.5 py-2 rounded-xl nb-btn-yellow text-xs font-extrabold whitespace-nowrap shrink-0">
+          <span>Catat Makan</span>
           <i data-lucide="arrow-right" class="w-3.5 h-3.5 stroke-[2.5]"></i>
         </button>
       </div>
 
       <!-- Period Switcher (Rapi 1 baris penuh di bawah pada HP, sejajar di Desktop) -->
-      <div class="w-full md:w-auto order-3 md:order-3 flex items-center justify-between md:justify-center rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 border-2 border-[#18181B] dark:border-zinc-200 p-0.5">
+      <div class="w-full md:w-auto order-3 md:order-3 flex items-center justify-between md:justify-center rounded-xl bg-[#FFF8E7] dark:bg-zinc-800 text-[#18181B] dark:text-zinc-100 border-2 border-[#18181B] dark:border-zinc-200 p-0.5 shrink-0">
         <button id="btn-prev-month" title="Bulan Sebelumnya" class="p-1.5 rounded-lg text-[#18181B] dark:text-zinc-100 hover:bg-[#FFE156] hover:text-[#18181B] transition">
           <i data-lucide="chevron-left" class="w-4 h-4 md:w-3.5 md:h-3.5"></i>
         </button>
-        <div class="flex items-center justify-center gap-1">
-          <select id="select-month" aria-label="Pilih Bulan" class="bg-transparent text-xs font-extrabold text-[#18181B] dark:text-zinc-100 px-1.5 py-1 focus:outline-none cursor-pointer"></select>
-          <select id="select-year" aria-label="Pilih Tahun" class="bg-transparent text-xs font-extrabold text-[#18181B] dark:text-zinc-100 pr-1.5 py-1 focus:outline-none cursor-pointer"></select>
+        <div class="flex items-center justify-center gap-0.5">
+          <select id="select-month" aria-label="Pilih Bulan" class="bg-transparent text-xs font-extrabold text-[#18181B] dark:text-zinc-100 px-1 py-1 focus:outline-none cursor-pointer"></select>
+          <select id="select-year" aria-label="Pilih Tahun" class="bg-transparent text-xs font-extrabold text-[#18181B] dark:text-zinc-100 pr-1 py-1 focus:outline-none cursor-pointer"></select>
         </div>
         <button id="btn-next-month" title="Bulan Berikutnya" class="p-1.5 rounded-lg text-[#18181B] dark:text-zinc-100 hover:bg-[#FFE156] hover:text-[#18181B] transition">
           <i data-lucide="chevron-right" class="w-4 h-4 md:w-3.5 md:h-3.5"></i>
@@ -1844,7 +1888,7 @@
     const AMRI_RATIO = 0.85;
     const AMRI_NAME = 'Amri Ganteng';
     const YANA_NAME = 'Yana Cantik';
-    const THEME_STORAGE_KEY = 'foodbudget_theme_nb_v1';
+    const THEME_STORAGE_KEY = 'foodbudget_theme_nb_v2';
     const CUSTOM_GAS_URL_KEY = 'foodbudget_custom_gas_url_v1';
     const KULINER_LOCAL_CACHE_KEY = 'foodbudget_kuliner_radar_v1';
 
@@ -2289,14 +2333,22 @@
     function applyTheme(mode) {
       const isDark = mode === 'dark';
       document.documentElement.classList.toggle('dark', isDark);
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
       const metaScheme = document.getElementById('meta-color-scheme');
       if (metaScheme) {
-        metaScheme.setAttribute('content', isDark ? 'dark' : 'light');
+        metaScheme.setAttribute('content', isDark ? 'dark' : 'only light');
+      }
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', isDark ? '#141418' : '#FFF8E7');
       }
       localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
     }
 
     function initTheme() {
+      try {
+        localStorage.removeItem('foodbudget_theme_nb_v1');
+      } catch (e) {}
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
       applyTheme(saved === 'dark' ? 'dark' : 'light');
     }
